@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════════════════
+   synel-design.css — שכבת העיצוב של סינאל לכל התבניות במחולל הטפסים
+   מקור: ערכי העיצוב של סינאל לרכיב הצגת הטפסים (17/12/2026), DL0 R16/R16a, AD-421
+   נטען אחרי קובצי התבנית (מתוך synel-shell.js), ומשפיע רק על תצוגת המילוי של העובד.
+   צבע הלקוח (--brand) צובע רק את הפס העליון. כל השאר בצבעי סינאל.
+   ═══════════════════════════════════════════════════════════════ */
+
+.phone-wrap, .phone {
+  --s-ink: #27314A; --s-ink2: #5B6477; --s-muted: #6B7385;
+  --s-line: #D3DAE5; --s-field: #7A8396; --s-sep: #E4E8EF;
+  --s-soft: #F1F3F7; --s-bg: #F4F6FA; --s-tag: #EEF0F5;
+  --s-act-bg: #FFF1E8; --s-act-ink: #9A3412; --s-org-text: #B4430F;
+  --s-grad: linear-gradient(90deg, #27314A 0%, #5E3729 55%, #C94F19 100%);
+  --s-card-sh: 0 1px 2px rgba(39,49,74,.05), 0 10px 30px rgba(39,49,74,.07);
+  /* צבע הלקוח לא נוגע ברכיבים: כל מה שנצבע ב"מותג" נצבע בכחול כהה */
+  --orange: #27314A; --accent: #27314A; --sh-brand: #27314A;
+  font-family: 'Google Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif !important;
+  color: var(--s-ink) !important;
+  background: var(--s-bg) !important;
+}
+.phone-wrap *, .phone * { font-family: inherit !important; }
+
+/* ── פס הלקוח (DL0 R16): הצבע של הלקוח רק כאן, הלוגו על רקע לבן ── */
+.phone-wrap .s-strip, .phone .s-strip { background: var(--brand, #27314A); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; min-height: 52px; }
+.phone-wrap .s-strip .s-logo, .phone .s-strip .s-logo { display: inline-flex; align-items: center; height: 32px; max-width: 160px; padding: 0 10px; background: #fff; border-radius: 8px; color: var(--s-ink); font-size: 14px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.phone-wrap .s-strip .s-logo img, .phone .s-strip .s-logo img { max-height: 24px; max-width: 140px; display: block; }
+/* Logo inside the page: embedded as is, no badge */
+.phone-wrap .pv-logo { display: flex !important; align-items: center; justify-content: center; width: auto !important; height: auto !important; max-width: 160px; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; overflow: visible !important; }
+.phone-wrap .pv-logo img { width: auto !important; height: auto !important; max-height: 64px !important; max-width: 160px !important; object-fit: contain; border-radius: 0 !important; }
+
+/* ── סרגל עליון, חזרה והתקדמות ── */
+.phone-wrap .sh-bar, .phone .pbar, .phone-wrap .phone-bar { background: #fff !important; border-bottom: 1px solid var(--s-sep) !important; }
+.phone-wrap .sh-back, .phone .pback { width: 36px !important; height: 36px !important; border: 1.5px solid var(--s-line) !important; border-radius: 999px !important; background: #fff !important; color: var(--s-ink) !important; }
+.phone-wrap .sh-step, .phone .pstep, .phone-wrap .pbar-step { color: var(--s-ink2) !important; font-size: 13px !important; }
+.phone-wrap .sh-prog, .phone .pprog, .phone-wrap .progress-bar { background: var(--s-sep) !important; }
+.phone-wrap .sh-prog b, .phone .pprog > *, .phone .pprog b, .phone-wrap .progress-fill, .phone-wrap .synel-progress > * { background: var(--s-ink) !important; }
+.phone-wrap .pdot.active { background: var(--s-ink) !important; }
+.phone-wrap .sn-link { color: var(--s-ink) !important; }
+
+/* ── כותרת המסך ── */
+.phone-wrap .sh-head h1, .phone .phead h1, .phone-wrap .pv-title, .phone-wrap .pv-h { font-size: 24px !important; font-weight: 700 !important; color: var(--s-ink) !important; }
+.phone-wrap .sh-head p, .phone .phead p, .phone-wrap .pv-sub, .phone-wrap .fs-sub { font-size: 14px !important; color: var(--s-ink2) !important; }
+.phone-wrap .sh-chip, .phone .pchip, .phone-wrap .pv-time, .phone-wrap .fs-time { background: var(--s-tag) !important; color: var(--s-ink) !important; border: 0 !important; border-radius: 999px !important; padding: 4px 10px !important; font-size: 12px !important; font-weight: 600 !important; }
+
+/* ── כותרת קטע או שאלה: 18/700, כחול כהה, בלי רקע ── */
+.phone .qv-title, .phone-wrap .fs-title, .phone-wrap .fs-question, .phone-wrap .pv-quiz-title, .phone-wrap .pv-contact-title, .phone-wrap .pv-links-t, .phone-wrap .dp-title {
+  font-size: 18px !important; font-weight: 700 !important; color: var(--s-ink) !important; background: none !important; }
+
+/* ── כפתור ראשי: מעבר הצבע של סינאל, ברוחב מלא, 52px, 17/600 ── */
+.phone-wrap .pv-action-btn, .phone-wrap .action-btn, .phone .pact, .phone-wrap #actionBtn, .phone #actionBtn {
+  display: flex !important; align-items: center; justify-content: center; width: 100% !important; height: 52px !important; min-height: 52px;
+  padding: 0 22px !important; border: 0 !important; border-radius: 999px !important;
+  background: var(--s-grad) !important; color: #fff !important; font-size: 17px !important; font-weight: 600 !important;
+  box-shadow: 0 6px 16px rgba(39,49,74,.22) !important; opacity: 1 !important; }
+.phone-wrap .pv-action-btn:disabled, .phone-wrap .action-btn:disabled, .phone .pact:disabled,
+.phone-wrap .pv-action-btn.sh-locked, .phone-wrap #actionBtn.sh-locked, .phone-wrap .action-btn[disabled] {
+  background: var(--s-sep) !important; color: var(--s-muted) !important; box-shadow: none !important; }
+/* הכפתור קבוע בתחתית במסך ארוך */
+.phone-wrap .phone-footer, .phone-wrap .sh-pfoot, .phone .pfoot { position: sticky; bottom: 0; z-index: 3; background: #fff !important; border-top: 1px solid var(--s-sep) !important; }
+
+/* ── כפתור משני: לבן, מסגרת #D3DAE5, ברוחב מלא כשהוא לבד ── */
+.phone-wrap .pv-doc-btn, .phone-wrap .otp-send, .phone-wrap .advice-link, .phone-wrap .pv-summary {
+  display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px;
+  border: 1.5px solid var(--s-line) !important; border-radius: 999px !important; background: #fff !important; color: var(--s-ink) !important; font-size: 16px !important; font-weight: 600 !important; text-decoration: none !important; }
+
+/* ── בחירה: גלולה לבנה; בחירה פעילה בכחול כהה, לא כתום ── */
+.phone-wrap .yn-btn, .phone-wrap .pv-choice {
+  min-height: 52px; border: 1.5px solid var(--s-line) !important; border-radius: 999px !important; background: #fff !important; color: var(--s-ink) !important; font-size: 16px !important; }
+.phone-wrap .yn-btn.sel, .phone-wrap .yn-btn.selected, .phone-wrap .yn-btn.active,
+.phone-wrap .pv-choice.sel, .phone-wrap .pv-choice.selected, .phone-wrap .pv-choice.active, .phone-wrap .pv-choice.checked {
+  background: var(--s-ink) !important; border-color: var(--s-ink) !important; color: #fff !important; }
+
+/* ── שדות: גלולה, מסגרת 1.5px #7A8396, פעיל 2px כחול כהה ── */
+.phone-wrap input[type=text], .phone-wrap input[type=tel], .phone-wrap input[type=email], .phone-wrap input[type=number], .phone-wrap input:not([type]), .phone-wrap select,
+.phone input[type=text], .phone input[type=tel], .phone input[type=email], .phone input[type=number], .phone input:not([type]), .phone select, .phone-wrap .otp-digit {
+  min-height: 50px; padding: 0 18px !important; border: 1.5px solid var(--s-field) !important; border-radius: 999px !important; background: #fff !important; color: var(--s-ink) !important; font-size: 16px !important; }
+.phone-wrap textarea, .phone textarea, .phone .ta {
+  padding: 12px 18px !important; border: 1.5px solid var(--s-field) !important; border-radius: 16px !important; background: #fff !important; color: var(--s-ink) !important; font-size: 16px !important; }
+.phone-wrap input:focus, .phone-wrap textarea:focus, .phone-wrap select:focus, .phone input:focus, .phone textarea:focus { outline: none !important; border: 2px solid var(--s-ink) !important; }
+.phone-wrap ::placeholder, .phone ::placeholder { color: var(--s-muted) !important; }
+.phone-wrap .otp-digit { width: 44px; padding: 0 !important; text-align: center; border-radius: 12px !important; }
+
+/* ── כרטיסים: לבן, פינות 22, צל ── */
+.phone-wrap .pv-item, .phone-wrap .pv-hl-section, .phone-wrap .pv-info-box, .phone-wrap .pv-contact-box, .phone-wrap .pv-quiz-sec,
+.phone-wrap .pv-details, .phone-wrap .pv-next, .phone-wrap .default-pension, .phone .qv {
+  background: #fff !important; border: 0 !important; border-radius: 22px !important; padding: 16px !important; box-shadow: var(--s-card-sh) !important; margin-bottom: 16px !important; }
+.phone-wrap .pv-db-row, .phone-wrap .dp-row, .phone-wrap .pv-drow { border-bottom: 1px solid var(--s-sep) !important; }
+.phone-wrap .pv-db-label, .phone-wrap .dp-label, .phone-wrap .pv-drow .lbl { color: var(--s-ink2) !important; font-size: 14px !important; }
+.phone-wrap .pv-db-value, .phone-wrap .dp-value, .phone-wrap .pv-drow .val { color: var(--s-ink) !important; font-weight: 600 !important; }
+
+/* ── תגיות: גלולה, בלי מסגרת. ניטרלית כברירת מחדל ── */
+.phone-wrap .pv-tag, .phone-wrap .rec { background: var(--s-tag) !important; color: var(--s-ink) !important; border: 0 !important; border-radius: 999px !important; padding: 4px 10px !important; font-size: 12px !important; font-weight: 600 !important; }
+
+/* ── שורות הסבר: אפור-כחול למידע; כתום רק למה שדורש פעולה ── */
+.phone-wrap .info-card, .phone-wrap .pv-note, .phone-wrap .pv-disclaimer { background: var(--s-tag) !important; color: var(--s-ink) !important; border: 0 !important; border-radius: 12px !important; font-size: 14px !important; }
+.phone-wrap .pv-scroll-hint, .phone-wrap .sh-docind, .phone-wrap .pv-feedback.wrong, .phone-wrap .pv-feedback.bad {
+  background: var(--s-act-bg) !important; color: var(--s-act-ink) !important; border: 0 !important; border-radius: 12px !important; padding: 10px 14px !important; font-size: 14px !important; }
+.phone-wrap .sh-docind.ok, .phone-wrap .pv-feedback { background: var(--s-tag) !important; color: var(--s-ink) !important; border: 0 !important; border-radius: 12px !important; }
+
+/* ── הסכמה וחתימה ── */
+.phone-wrap .sh-cons input, .phone-wrap input[type=checkbox], .phone-wrap input[type=radio] { accent-color: var(--s-ink) !important; width: 22px; height: 22px; }
+.phone-wrap .consent-row { background: #fff !important; border: 1.5px solid var(--s-line) !important; border-radius: 16px !important; }
+.phone-wrap .consent-row.checked { border-color: var(--s-ink) !important; background: #fff !important; }
+.phone-wrap .consent-box { border: 1.5px solid var(--s-field) !important; border-radius: 6px !important; }
+.phone-wrap .consent-row.checked .consent-box { background: var(--s-ink) !important; border-color: var(--s-ink) !important; }
+.phone-wrap .consent-txt { font-size: 16px !important; color: var(--s-ink) !important; }
+.phone-wrap .sh-sigbox { border: 1.5px solid var(--s-field) !important; border-style: solid !important; border-radius: 16px !important; background: #fff !important; color: var(--s-ink2) !important; }
+
+/* ── קישורים קבועים: חזרה, להמשיך אחר כך, חזרה לרשימה ── */
+.phone-wrap .sh-link, .phone .plink, .phone-wrap .pv-back, .phone-wrap .back-to-prev, .phone-wrap .synel-backlist { color: var(--s-ink2) !important; font-size: 14px !important; min-height: 44px; }
+
+/* ── סיום ── */
+.phone-wrap .done-banner, .phone-wrap .pv-check { background: var(--s-tag) !important; color: var(--s-ink) !important; border: 0 !important; }
+.phone-wrap .pv-dot { background: var(--s-ink) !important; }
+.phone-wrap .pv-link { border-bottom: 1px solid var(--s-sep) !important; color: var(--s-ink) !important; }
+
+/* ── ניגודיות: אין טקסט בהיר מ-#6B7385 ── */
+.phone-wrap .pv-item-time, .phone-wrap .pv-item-sub, .phone-wrap .pv-date, .phone-wrap .pv-quiz-sub, .phone-wrap .pv-contact-email, .phone-wrap .nt, .phone-wrap .lt { color: var(--s-ink2) !important; }
+
+/* ── אלמנטים דקורטיביים בכתום: בכחול כהה (כתום רק למה שדורש פעולה) ── */
+.phone-wrap .pv-link .li { background: var(--s-tag) !important; color: var(--s-ink) !important; }
+.phone-wrap .pv-link .li * { color: var(--s-ink) !important; fill: currentColor; }
+.phone-wrap .pv-arrow-item, .phone-wrap .pv-arrow-item * { color: var(--s-ink) !important; }
+.phone-wrap .pv-contact-email, .phone-wrap .pv-contact-email *, .phone-wrap .pv-contact-box a { color: var(--s-ink) !important; }
+.phone-wrap .pv-check { width: 72px; height: 72px; border-radius: 999px !important; }
+
+/* ===== States: no red or green. Done/confirmed = ink; needs action or wrong = action tone ===== */
+.phone-wrap, .phone { --green: #27314A; --red: #B4430F; }
+.phone-wrap .pv-doc-btn.opened { border-color: var(--s-ink) !important; background: #fff !important; color: var(--s-ink) !important; }
+.phone-wrap .pv-choice.correct, .phone-wrap .pv-choice.right { background: var(--s-ink) !important; border-color: var(--s-ink) !important; color: #fff !important; }
+.phone-wrap .pv-choice.wrong { background: var(--s-act-bg) !important; border-color: var(--s-act-bg) !important; color: var(--s-act-ink) !important; }
+.phone-wrap .pv-feedback.correct, .phone-wrap .pv-feedback.right, .phone-wrap .pv-feedback.ok { background: var(--s-tag) !important; color: var(--s-ink) !important; border: 0 !important; }
+.phone-wrap .pv-read-confirm { border: 1.5px solid var(--s-line) !important; border-radius: 16px !important; background: #fff !important; }
+.phone-wrap .pv-read-confirm.checked, .phone-wrap .pv-read-confirm.done { border-color: var(--s-ink) !important; }
+.phone-wrap .pv-rc-check { background: var(--s-ink) !important; color: #fff !important; }
+.phone-wrap .pv-rc-text { color: var(--s-ink) !important; }
+.phone-wrap .sh-sigbox { border-color: var(--s-field) !important; border-style: solid !important; color: var(--s-ink2) !important; }
+
+/* ===== Emoji that sit in an element of their own → Lucide line icon (stroke 2, currentColor) ===== */
+.phone-wrap .pv-item-icon, .phone-wrap .pv-link .li, .phone-wrap .pv-note > span:first-child {
+  font-size: 0 !important; line-height: 0 !important; color: var(--s-ink) !important;
+  display: inline-flex !important; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.phone-wrap .pv-item-icon, .phone-wrap .pv-link .li { width: 40px !important; height: 40px !important; border-radius: 12px !important; background: var(--s-tag) !important; }
+.phone-wrap .pv-item-icon::before, .phone-wrap .pv-link .li::before, .phone-wrap .pv-note > span:first-child::before {
+  content: ""; width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: var(--s-ic) center / contain no-repeat; mask: var(--s-ic) center / contain no-repeat;
+}
+/* file-text */
+.phone-wrap .pv-item-icon { --s-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M10 9H8'/%3E%3Cpath d='M16 13H8'/%3E%3Cpath d='M16 17H8'/%3E%3C/svg%3E"); }
+/* external-link */
+.phone-wrap .pv-link .li { --s-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E"); }
+/* clock */
+.phone-wrap .pv-note > span:first-child { --s-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E"); }
+.phone-wrap .pv-note > span:first-child::before { width: 16px; height: 16px; }
+/* Decorative emoji spans next to titles: removed */
+/* The template writes the title as <span>icon</span><span>text</span>: the emoji in the first span becomes a Lucide line icon (brain) */
+.phone-wrap .pv-title > span:first-child:not(:last-child), .phone-wrap .pv-quiz-title > span:first-child:not(:last-child) {
+  font-size: 0 !important; line-height: 0 !important; color: var(--s-ink) !important;
+  display: inline-flex !important; align-items: center; vertical-align: middle; margin-inline-end: 8px;
+  --s-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z'/%3E%3Cpath d='M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z'/%3E%3Cpath d='M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4'/%3E%3Cpath d='M17.599 6.5a3 3 0 0 0 .399-1.375'/%3E%3Cpath d='M6.003 5.125A3 3 0 0 0 6.401 6.5'/%3E%3Cpath d='M3.477 10.896a4 4 0 0 1 .585-.396'/%3E%3Cpath d='M19.938 10.5a4 4 0 0 1 .585.396'/%3E%3Cpath d='M6 18a4 4 0 0 1-1.967-.516'/%3E%3Cpath d='M19.967 17.484A4 4 0 0 1 18 18'/%3E%3C/svg%3E");
+}
+.phone-wrap .pv-title > span:first-child:not(:last-child)::before, .phone-wrap .pv-quiz-title > span:first-child:not(:last-child)::before {
+  content: ""; width: 22px; height: 22px; background: currentColor;
+  -webkit-mask: var(--s-ic) center / contain no-repeat; mask: var(--s-ic) center / contain no-repeat;
+}
+.phone-wrap .pv-quiz-title > span:first-child:not(:last-child)::before { width: 18px; height: 18px; }
