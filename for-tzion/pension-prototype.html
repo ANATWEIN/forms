@@ -170,10 +170,11 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
   --card-sh:0 1px 2px rgba(39,49,74,.05),0 10px 30px rgba(39,49,74,.07);
   font-family:'Google Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bgs) !important;}
 .phone-wrap .lu{flex-shrink:0;vertical-align:middle}
-/* פס הלקוח */
-.cust-strip{background:#27314A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;min-height:52px}
-.cs-logo{display:inline-flex;align-items:center;gap:4px;height:32px;max-width:160px;padding:0 10px;background:#fff;border-radius:8px;color:#27314A;font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap}.cs-logo b{font-weight:800;color:#0A7F86}
-.cs-hr{font-size:13px;opacity:.9}
+/* ראש הלקוח (DL0 R16) */
+.cust-strip{position:relative;background:#fff;color:#5B6477;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 14px;min-height:56px}
+.cust-strip::after{content:'';position:absolute;inset-inline:0;bottom:0;height:4px;background:var(--brand,var(--grad))}
+.cs-logo{display:inline-flex;align-items:center;gap:4px;height:32px;max-width:160px;padding:0;background:none;color:#27314A;font-size:16px;font-weight:500;overflow:hidden;white-space:nowrap}.cs-logo b{font-weight:800;color:#0A7F86}
+.cs-hr{font-size:13px}
 /* רכיבים קבועים */
 .phone-wrap .sh-bar{background:#fff;border-bottom:1px solid var(--sep)}
 .phone-wrap .sh-back{border:1.5px solid var(--line);color:var(--ink);width:36px;height:36px;font-size:16px}
@@ -200,9 +201,9 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 .phone-wrap .yn-btn.sel{background:var(--ink);border-color:var(--ink);color:#fff}
 .phone-wrap .two .yn-btn{text-align:center;padding:0 12px;font-size:15px}
 /* כפתור ראשי */
-.phone-wrap .action-btn,.phone-wrap #signBtn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--grad) !important;color:#fff !important;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22);margin:4px 0 8px}
+.phone-wrap .action-btn,.phone-wrap #signBtn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--brand,var(--grad)) !important;color:var(--brand-ink,#fff) !important;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22);margin:4px 0 8px}
 
-.phone-wrap .action-btn:disabled,.phone-wrap #signBtn:disabled{background:var(--sep) !important;color:var(--muted) !important;box-shadow:none;opacity:1}
+.phone-wrap .action-btn:disabled,.phone-wrap #signBtn:disabled{background:#fff !important;color:var(--muted) !important;border:1.5px solid var(--line,#D3DAE5) !important;box-shadow:none;opacity:1}
 .phone-wrap .phone-footer{position:sticky;bottom:0;z-index:2;padding:16px 0 4px;background:linear-gradient(to bottom,rgba(244,246,250,0),#F4F6FA 35%)}
 .phone-wrap .text-link{color:var(--ink);font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;margin:2px 0}
 .phone-wrap .pq-back{color:var(--ink);font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;margin-top:4px}
@@ -643,7 +644,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       + '<input class="sh-in" data-k="name" placeholder="שם הטופס"></div></div>'
       + '<div class="sh-f"><span>כותרת משנה</span><input class="sh-in" data-k="sub" placeholder="משפט קצר שמסביר לעובד מה לעשות"></div>'
       + '<div class="sh-f"><span>זמן משוער</span><div class="sh-row"><input class="sh-in sh-num" data-k="time" type="number" min="1"><span class="sh-mini">דקות</span></div></div>'
-      + '<div class="sh-f"><span>לוגו וצבע הפס העליון</span><div class="sh-mini" style="line-height:1.5">מגיעים מהרמוני ולא מוגדרים בתבנית: הלוגו מהשדה Company LOGO image, והצבע מהגדרות התהליכים. אין לוגו: יוצג שם החברה. אין צבע: הפס בכחול כהה. הצבע צובע רק את הפס העליון; הכפתורים, הבחירה וההתקדמות תמיד בצבעי סינאל.</div></div>';
+      + '<div class="sh-f"><span>לוגו וצבע הלקוח</span><div class="sh-mini" style="line-height:1.5">מוגדרים בהרמוני ולא בתבנית: הלוגו מהשדה Company LOGO image, והצבע מהגדרות התהליכים. הצבע מופיע רק בקו שמתחת לראש המסך ובכפתור הראשי. אין לוגו: שם החברה. אין צבע: מעבר הצבע של סינאל. בחירה, התקדמות ותגיות תמיד בצבעי סינאל.</div></div>';
     body.insertBefore(top, cfg.examples ? body.firstChild.nextSibling : body.firstChild);
 
     var bot = document.createElement('div');
@@ -757,15 +758,17 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     var ph = document.querySelector('.phone-wrap') || document.querySelector('.phone');
     var c = S.brand || '#E95B19';
     if (ph) { ph.style.setProperty('--sh-brand', '#27314A'); }
-    // פס הלקוח: הצבע רק כאן; טקסט לבן או כחול כהה לפי ניגודיות; הלוגו על רקע לבן
+    // ראש הלקוח (DL0 R16): לבן, הלוגו ישירות עליו
     var strip = ph && ph.querySelector('.cust-strip');
     if (strip) {
       var bc = /^#[0-9a-f]{6}$/i.test(S.brand || '') ? S.brand : '#27314A';
       var rgb = [1, 3, 5].map(function (i) { var v = parseInt(bc.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
       var L = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
-      strip.style.background = bc; strip.style.color = (1.05 / (L + .05)) >= 4.5 ? '#FFFFFF' : '#27314A';
+      // צבע הלקוח (מהגדרות התהליכים בהרמוני): רק בקו שמתחת לראש ובכפתור הראשי. בלי צבע: מעבר הצבע של סינאל
+      if (bc !== '#27314A') { ph.style.setProperty('--brand', bc); ph.style.setProperty('--brand-ink', (1.05 / (L + .05)) >= 4.5 ? '#FFFFFF' : '#27314A'); }
+      else { ph.style.removeProperty('--brand'); ph.style.removeProperty('--brand-ink'); }
       var lg = strip.querySelector('.cs-logo');
-      if (lg) lg.innerHTML = S.logo ? '<img src="' + S.logo + '" alt="לוגו הלקוח" style="max-height:24px;max-width:140px;display:block">' : '<b>חברת</b>הדגמה';
+      if (lg) lg.innerHTML = S.logo ? '<img src="' + S.logo + '" alt="לוגו הלקוח" style="max-height:32px;max-width:160px;display:block">' : '<b>חברת</b>הדגמה';
     }
     var cur = Math.max(1, parseInt(S.stepCur, 10) || 1), tot = Math.max(cur, parseInt(S.stepTotal, 10) || 1);
     bar.innerHTML =
@@ -1133,7 +1136,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 <!-- ═══════════ תצוגת מילוי ═══════════ -->
 <div class="preview-panel">
   <div class="phone-wrap">
-    <div class="cust-strip" title="הלוגו מהשדה הקיים של הארגון; צבע הפס מהגדרות התהליכים (DL0 R16)"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span><span class="cs-hr">משאבי אנוש</span></div>
+    <div class="cust-strip" title="הלוגו מהשדה הקיים של הארגון; צבע הקו והכפתור הראשי מהגדרות התהליכים בהרמוני (DL0 R16)"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span><span class="cs-hr">משאבי אנוש</span></div>
     <div class="phone-bar"><span class="pbar-step" id="stepLbl"></span><div class="pbar-dots" id="pbarDots"></div></div>
     <div class="pv-head" id="pvHead"><h1 id="pvName"></h1><p id="pvSub"></p><span class="pv-time" id="pvTime"></span></div>
 

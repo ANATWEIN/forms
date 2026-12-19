@@ -2,7 +2,8 @@
    synel-design.css — שכבת העיצוב של סינאל לכל התבניות במחולל הטפסים
    מקור: ערכי העיצוב של סינאל לרכיב הצגת הטפסים (17/12/2026), DL0 R16/R16a, AD-421
    נטען אחרי קובצי התבנית (מתוך synel-shell.js), ומשפיע רק על תצוגת המילוי של העובד.
-   צבע הלקוח (--brand) צובע רק את הפס העליון. כל השאר בצבעי סינאל.
+   צבע הלקוח (--brand) מופיע רק בקו שמתחת לראש המסך ובכפתור הראשי. כל השאר בצבעי סינאל.
+   בלי --brand (וגם אצל סינאל): מעבר הצבע של סינאל. את --brand-ink (לבן או #27314A) קובעת בדיקת הניגודיות.
    ═══════════════════════════════════════════════════════════════ */
 
 .phone-wrap, .phone {
@@ -20,10 +21,11 @@
 }
 .phone-wrap *, .phone * { font-family: inherit !important; }
 
-/* ── פס הלקוח (DL0 R16): הצבע של הלקוח רק כאן, הלוגו על רקע לבן ── */
-.phone-wrap .s-strip, .phone .s-strip { background: var(--brand, #27314A); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; min-height: 52px; }
-.phone-wrap .s-strip .s-logo, .phone .s-strip .s-logo { display: inline-flex; align-items: center; height: 32px; max-width: 160px; padding: 0 10px; background: #fff; border-radius: 8px; color: var(--s-ink); font-size: 14px; font-weight: 600; overflow: hidden; white-space: nowrap; }
-.phone-wrap .s-strip .s-logo img, .phone .s-strip .s-logo img { max-height: 24px; max-width: 140px; display: block; }
+/* ── ראש המסך של הלקוח (DL0 R16): לבן, הלוגו ישירות עליו, קו של 4px בצבע הלקוח ── */
+.phone-wrap .s-strip, .phone .s-strip { position: relative; background: #fff; color: var(--s-ink2); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 14px; min-height: 56px; }
+.phone-wrap .s-strip::after, .phone .s-strip::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: var(--brand, var(--s-grad)); }
+.phone-wrap .s-strip .s-logo, .phone .s-strip .s-logo { display: inline-flex; align-items: center; height: 32px; max-width: 160px; padding: 0; background: none; color: var(--s-ink); font-size: 16px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+.phone-wrap .s-strip .s-logo img, .phone .s-strip .s-logo img { max-height: 32px; max-width: 160px; display: block; }
 /* Logo inside the page: embedded as is, no badge */
 .phone-wrap .pv-logo { display: flex !important; align-items: center; justify-content: center; width: auto !important; height: auto !important; max-width: 160px; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; overflow: visible !important; }
 .phone-wrap .pv-logo img { width: auto !important; height: auto !important; max-height: 64px !important; max-width: 160px !important; object-fit: contain; border-radius: 0 !important; }
@@ -46,15 +48,15 @@
 .phone .qv-title, .phone-wrap .fs-title, .phone-wrap .fs-question, .phone-wrap .pv-quiz-title, .phone-wrap .pv-contact-title, .phone-wrap .pv-links-t, .phone-wrap .dp-title {
   font-size: 18px !important; font-weight: 700 !important; color: var(--s-ink) !important; background: none !important; }
 
-/* ── כפתור ראשי: מעבר הצבע של סינאל, ברוחב מלא, 52px, 17/600 ── */
+/* ── כפתור ראשי: מעבר הצבע של סינאל, או צבע אחד של הלקוח (DL0 R3, R16), ברוחב מלא, 52px, 17/600 ── */
 .phone-wrap .pv-action-btn, .phone-wrap .action-btn, .phone .pact, .phone-wrap #actionBtn, .phone #actionBtn {
   display: flex !important; align-items: center; justify-content: center; width: 100% !important; height: 52px !important; min-height: 52px;
   padding: 0 22px !important; border: 0 !important; border-radius: 999px !important;
-  background: var(--s-grad) !important; color: #fff !important; font-size: 17px !important; font-weight: 600 !important;
+  background: var(--brand, var(--s-grad)) !important; color: var(--brand-ink, #fff) !important; font-size: 17px !important; font-weight: 600 !important;
   box-shadow: 0 6px 16px rgba(39,49,74,.22) !important; opacity: 1 !important; }
 .phone-wrap .pv-action-btn:disabled, .phone-wrap .action-btn:disabled, .phone .pact:disabled,
 .phone-wrap .pv-action-btn.sh-locked, .phone-wrap #actionBtn.sh-locked, .phone-wrap .action-btn[disabled] {
-  background: var(--s-sep) !important; color: var(--s-muted) !important; box-shadow: none !important; }
+  background: #fff !important; color: var(--s-muted) !important; border: 1.5px solid var(--s-line) !important; box-shadow: none !important; }
 /* הכפתור קבוע בתחתית במסך ארוך */
 .phone-wrap .phone-footer, .phone-wrap .sh-pfoot, .phone .pfoot { position: sticky; bottom: 0; z-index: 3; background: #fff !important; border-top: 1px solid var(--s-sep) !important; }
 

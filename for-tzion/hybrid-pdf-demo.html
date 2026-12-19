@@ -35,9 +35,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .device{position:relative;width:390px;max-width:100%;height:800px;background:var(--bgs);border:1px solid var(--sep);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;transition:width .25s ease,border-radius .25s}
 .device.desk{width:860px;border-radius:14px;height:780px}
 
-/* ראש מסך אחיד: פס הלקוח, שורת שלב, שורת ניווט */
-.cust-strip{background:#27314A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;min-height:52px;flex:none}
-.cs-logo{display:inline-flex;align-items:center;gap:4px;height:32px;max-width:160px;padding:0 10px;background:#fff;border-radius:8px;color:#27314A;font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap}
+/* ראש מסך אחיד: ראש לבן עם הלוגו וקו בצבע הלקוח, שורת שלב, שורת ניווט */
+.cust-strip{position:relative;background:#fff;color:#5B6477;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 14px;min-height:56px;flex:none}
+.cust-strip::after{content:'';position:absolute;inset-inline:0;bottom:0;height:4px;background:var(--brand,var(--grad))}
+.cs-logo{display:inline-flex;align-items:center;gap:4px;height:32px;max-width:160px;padding:0;background:none;color:#27314A;font-size:16px;font-weight:600;overflow:hidden;white-space:nowrap}
 .cs-logo b{font-weight:800;color:#0A7F86}
 .cs-hr{font-size:13px;opacity:.9}
 .sh-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--sep);flex:none}
@@ -104,8 +105,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .consent.on .box .lu{opacity:1}
 .consent.locked{color:var(--muted);cursor:not-allowed;border-color:var(--sep)}
 .consent.locked .box{border-color:var(--sep);background:var(--sep)}
-.cta{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22)}
-.cta.off{background:var(--sep);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--brand,var(--grad));color:var(--brand-ink,#fff);font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22)}
+.cta.off{background:#fff;color:var(--muted);border:1.5px solid #D3DAE5;box-shadow:none;cursor:not-allowed}
 .msg:empty{display:none}
 .msg{font-size:14px;color:var(--orange-text);display:flex;gap:6px;align-items:center}
 
@@ -134,7 +135,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .pad-row .btn2{min-height:36px;padding:0 14px;font-size:13px}
 .s-acts{display:flex;gap:10px;margin-top:8px}
 .s-acts .prev{flex:0 0 auto;height:52px;padding:0 20px;border-radius:999px;border:1.5px solid var(--btn-line);background:#fff;color:var(--ink);font-size:16px;font-weight:600}
-.s-acts .next{flex:1;height:52px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22)}
+.s-acts .next{flex:1;height:52px;border:0;border-radius:999px;background:var(--brand,var(--grad));color:var(--brand-ink,#fff);font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22)}
 .s-close{display:block;width:100%;background:none;border:0;min-height:44px;color:var(--ink);font-size:14px;margin-top:4px}
 
 /* הודעה קצרה */
@@ -186,7 +187,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   </div>
 
   <div class="device" id="dev">
-    <div class="cust-strip" id="strip" title="הלוגו מהשדה הקיים של הארגון; צבע הפס מהגדרות התהליכים"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span><span class="cs-hr">משאבי אנוש</span></div>
+    <div class="cust-strip" id="strip" title="הלוגו מהשדה הקיים של הארגון; צבע הקו והכפתור הראשי מהגדרות התהליכים בהרמוני"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span><span class="cs-hr">משאבי אנוש</span></div>
     <div class="sh-bar">
       <button class="sh-back" id="back" type="button" aria-label="חזרה">→</button>
       <span class="sh-step">שלב 3 מתוך 6</span>
@@ -252,7 +253,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   </div>
 
   <div class="notes">
-    <div><b>ראש המסך זהה לכל התבניות:</b> פס הלקוח עם הלוגו, שורת חזרה ושלב, ושורת "חזרה לרשימה" ו"להמשיך אחר כך". בתחתית רק הכפתור הראשי.</div>
+    <div><b>ראש המסך זהה לכל התבניות:</b> ראש לבן עם הלוגו וקו בצבע הלקוח, שורת חזרה ושלב, ושורת "חזרה לרשימה" ו"להמשיך אחר כך". בתחתית רק הכפתור הראשי.</div>
     <div><b>צבע הלקוח רק בפס העליון.</b> כל השאר בצבעי סינאל. כתום רק במה שדורש פעולה: פרט חסר ושורת ההסבר.</div>
     <div><b>שורת המיקום</b> נכתבת אוטומטית: תמיד מספר העמוד, ומספר הסעיף כשהמערכת מזהה אותו.</div>
     <div><b>בנייד</b> ההסכם מתקרב לשורה של הפרט כך שהטקסט נקרא בגודל רגיל (פי 1.5 עד פי 3). במחשב אין זום: המסמך נגלל לשורה והיא מודגשת.</div>
