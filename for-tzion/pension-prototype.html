@@ -203,7 +203,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 .phone-wrap .action-btn,.phone-wrap #signBtn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--grad) !important;color:#fff !important;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22);margin:4px 0 8px}
 
 .phone-wrap .action-btn:disabled,.phone-wrap #signBtn:disabled{background:var(--sep) !important;color:var(--muted) !important;box-shadow:none;opacity:1}
-.phone-wrap .phone-footer{position:sticky;bottom:0;z-index:3;margin:16px -16px -16px;padding:12px 16px;background:#fff;border-top:1px solid var(--sep)}
+.phone-wrap .phone-footer{position:sticky;bottom:0;z-index:2;padding:16px 0 4px;background:linear-gradient(to bottom,rgba(244,246,250,0),#F4F6FA 35%)}
 .phone-wrap .text-link{color:var(--ink);font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;margin:2px 0}
 .phone-wrap .pq-back{color:var(--ink);font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;margin-top:4px}
 /* כרטיסים */
@@ -803,7 +803,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     z('sig').innerHTML = (!cfg.own && S.sig) ? '<div class="sh-sigbox">✍️ חתימה דיגיטלית — לחצו כדי לחתום</div>' : '';
     z('links').innerHTML = '';
     // תחתית בלי תוכן (מסכים שבהם הבחירה היא הפעולה) לא תופסת מקום
-    if (pfoot) { if (pfoot.textContent.trim() || pfoot.querySelector('button,input,canvas')) pfoot.style.removeProperty('display'); else pfoot.style.setProperty('display', 'none', 'important'); }
+    if (pfoot) pfoot.style.display = (pfoot.textContent.trim() || pfoot.querySelector('button,input,canvas')) ? '' : 'none';
 
     var a = $('actionBtn'); if (a && !cfg.flow && S.btn) a.textContent = S.btn;
     if (a && !cfg.flow) { a.classList.toggle('sh-locked', !done); if (!a._shGate) { a._shGate = true; a.addEventListener('click', gateClick, true); } }
