@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סינאל · קליטת עובד/ת · שפה עיצובית</title>
+<style>
+:root{
+  --ink:#27314A;--ink2:#5B6477;--muted:#6B7385;--bgs:#F4F6FA;--white:#FFFFFF;--soft:#F1F3F7;
+  --btn-line:#D3DAE5;--field-line:#7A8396;--sep:#E4E8EF;--neutral:#EEF0F5;
+  --orange:#EA5B1B;--orange-text:#B4430F;--act-bg:#FFF1E8;--act-ink:#9A3412;
+  --grad:linear-gradient(90deg,#27314A 0%,#5E3729 55%,#C94F19 100%);
+  --card-sh:0 1px 2px rgba(39,49,74,.05),0 10px 30px rgba(39,49,74,.07);
+  --scrim:rgba(39,49,74,.42);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9ECF2;color:var(--ink);font-family:'Google Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.5}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lu{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+
+/* מסגרת ההדגמה (לא חלק מהמסך של העובד) */
+.stage{max-width:1100px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.intro{max-width:640px;text-align:center}
+.intro h1{font-size:20px;font-weight:700;margin:0 0 4px}
+.intro p{margin:0;color:var(--ink2);font-size:14px}
+.stage-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.seg{display:inline-flex;background:#fff;border:1.5px solid var(--btn-line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--ink);padding:0 18px;min-height:40px;border-radius:999px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.demo-reset{background:none;border:0;color:var(--ink2);font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+
+/* המכשיר */
+.device{position:relative;width:390px;max-width:100%;height:800px;background:var(--bgs);border:1px solid var(--sep);border-radius:34px;overflow:hidden;overflow:clip;display:flex;flex-direction:column;transition:width .25s ease,border-radius .25s}
+.device.desk{width:980px;border-radius:14px;height:780px}
+
+/* ראש מסך אחיד: פס הלקוח, שורת שלב, שורת ניווט */
+.cust-strip{background:#27314A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;min-height:52px;flex:none}
+.cs-logo{display:inline-flex;align-items:center;height:32px;max-width:160px;padding:0 10px;background:#fff;border-radius:8px;overflow:hidden}
+.cs-logo img{max-height:24px;max-width:140px;display:block}
+.cs-hr{font-size:13px;opacity:.9}
+.sh-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--sep);flex:none}
+.sh-back{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--btn-line);background:#fff;color:var(--ink);font-size:16px;line-height:1;flex:none;padding:0}
+.sh-step{font-size:13px;color:var(--ink2);white-space:nowrap}
+.sh-prog{flex:1;height:6px;border-radius:999px;background:var(--sep);overflow:hidden}
+.sh-prog b{display:block;height:100%;width:0;background:var(--ink);border-radius:999px;transition:width .3s}
+.sh-nav{display:flex;justify-content:space-between;align-items:center;padding:0 16px;background:#fff;border-bottom:1px solid var(--sep);flex:none}
+.sh-link{background:none;border:0;padding:0;min-height:44px;font-size:14px;color:var(--ink2)}
+
+/* אזור התוכן */
+.main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.scr{display:none;padding:16px 16px 24px}
+.scr.on{display:block}
+.inner{max-width:720px;margin:0 auto}
+.device.desk .scr{padding:28px 32px 32px}
+h1.title{font-size:24px;font-weight:700;margin:0;line-height:1.25}
+.sub{font-size:16px;color:var(--ink2);margin:4px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--neutral);color:var(--ink);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.chip .lu{width:14px;height:14px}
+.chip.act{background:var(--act-bg);color:var(--act-ink)}
+.card{background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:16px;margin:12px 0}
+.card h2{font-size:18px;font-weight:700;margin:0 0 4px}
+.card .lead{font-size:14px;color:var(--ink2);margin:0 0 12px}
+.sec-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:22px 0 4px}
+.sec-h .lu{width:18px;height:18px}
+.sec-p{font-size:14px;color:var(--ink2);margin:0 0 8px}
+
+/* שדות */
+.grid{display:grid;grid-template-columns:1fr;gap:12px 16px}
+.device.desk .grid.g2{grid-template-columns:1fr 1fr}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl>label,.fl>.lbl{font-size:14px;font-weight:500;color:var(--ink)}
+.fl .hint{font-size:13px;color:var(--ink2)}
+.in{width:100%;height:50px;border:1.5px solid var(--field-line);border-radius:999px;padding:0 18px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:0;appearance:none;-webkit-appearance:none}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2327314A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 16px center;padding-left:44px}
+textarea.in{height:auto;min-height:96px;border-radius:16px;padding:12px 18px;resize:vertical}
+.in::placeholder{color:var(--muted)}
+.in:focus{border:2px solid var(--ink);padding:0 17.5px}
+select.in:focus{padding-left:43.5px}
+textarea.in:focus{padding:11.5px 17.5px}
+.in.ro{background:var(--soft);border-color:var(--sep);color:var(--ink2)}
+.in.bad{border:2px solid var(--orange)}
+.err{font-size:14px;color:var(--orange-text);display:flex;align-items:center;gap:6px}
+.err:empty{display:none}
+.err .lu{width:16px;height:16px}
+.src{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2);font-weight:500}
+.src .lu{width:14px;height:14px}
+
+/* בחירה */
+.opts{display:flex;flex-direction:column;gap:10px}
+.opts.row{flex-direction:row;flex-wrap:wrap}
+.opt{min-height:52px;padding:10px 22px;border:1.5px solid var(--btn-line);border-radius:999px;background:#fff;color:var(--ink);font-size:16px;font-weight:500;text-align:right;display:flex;align-items:center;gap:10px}
+.opts.row .opt{flex:1 1 auto;justify-content:center;text-align:center}
+.opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt .lu{width:20px;height:20px}
+.opt-card{width:100%;text-align:right;background:#fff;border:1.5px solid var(--btn-line);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.opt-card .t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.opt-card .d{font-size:14px;color:var(--ink2)}
+.opt-card+.opt-card{margin-top:10px}
+
+/* כפתורים */
+.cta{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22)}
+.cta.off{background:var(--sep);color:var(--muted);box-shadow:none;cursor:not-allowed}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--btn-line);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.btn2.full{width:100%;min-height:52px;font-size:16px}
+.btn-soft{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--soft);border:0;color:var(--ink);font-size:14px;font-weight:600}
+.txtlink{background:none;border:0;color:var(--ink);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+/* הערות */
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--neutral);color:var(--ink);font-size:14px;margin:12px 0}
+.note.act{background:var(--act-bg);color:var(--act-ink)}
+.note .lu{margin-top:1px}
+
+/* שורות פרטים */
+.rows{display:flex;flex-direction:column}
+.rw{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--sep);font-size:16px}
+.rw:last-child{border-bottom:0}
+.rw .k{color:var(--ink2)}
+.rw .v{font-weight:600;text-align:left}
+
+/* תחתית: שורת הסבר וכפתור ראשי */
+.foot{padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:none;background:#fff;border-top:1px solid var(--sep)}
+.foot.hidden{display:none}
+.device.desk .foot{padding:12px 32px 16px}
+.device.desk .foot>*{max-width:720px;width:100%;margin:0 auto}
+.need{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--act-bg);color:var(--act-ink);font-size:14px;font-weight:500}
+.need:empty{display:none}
+
+/* קראתי והבנתי */
+.consent{display:flex;gap:10px;align-items:center;min-height:52px;padding:10px 14px;border:1.5px solid var(--btn-line);border-radius:16px;background:#fff;font-size:16px;color:var(--ink);cursor:pointer;user-select:none;margin:12px 0}
+.consent .box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--field-line);background:#fff;display:grid;place-items:center;flex:none;color:#fff}
+.consent .box .lu{width:16px;height:16px;opacity:0}
+.consent.on{border-color:var(--ink)}
+.consent.on .box{background:var(--ink);border-color:var(--ink)}
+.consent.on .box .lu{opacity:1}
+.consent.locked{color:var(--muted);cursor:not-allowed;border-color:var(--sep)}
+.consent.locked .box{border-color:var(--sep);background:var(--sep)}
+
+/* מסמך לקריאה: גלילה בתוך התיבה, החיווי בתוך התיבה */
+.docbox{position:relative;border:1.5px solid var(--btn-line);border-radius:16px;background:#fff;margin:12px 0;overflow:hidden}
+.docbox .dtxt{max-height:240px;overflow-y:auto;padding:16px 16px 8px;font-size:15px;line-height:1.7;color:var(--ink)}
+.docbox .dtxt h3{font-size:16px;margin:0 0 8px}
+.docbox .dtxt p{margin:0 0 10px}
+.docbox .dind{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px;font-weight:500;background:var(--act-bg);color:var(--act-ink);border-top:1px solid var(--sep)}
+.docbox.read .dind{background:var(--neutral);color:var(--ink)}
+
+/* חתימה */
+.sigbox{width:100%;min-height:120px;border:1.5px dashed var(--field-line);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink2);font-size:14px;padding:10px;margin:12px 0 6px}
+.sigbox.done{border-style:solid;border-color:var(--ink)}
+.sigbox img{max-height:96px;max-width:100%}
+.sig-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink2);margin-bottom:6px}
+
+/* מסך פתיחה */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 4px 8px}
+.hero img{height:54px;margin-bottom:16px}
+.gender{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px;margin:20px auto 0}
+.gender .opt{flex-direction:column;justify-content:center;border-radius:22px;min-height:96px;text-align:center;font-weight:600}
+.gender .opt .lu{width:28px;height:28px}
+
+/* רשימת השלבים */
+.prog-card{background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:16px;margin:12px 0}
+.prog-card .pc-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink2)}
+.prog-card .pc-top b{font-size:18px;color:var(--ink)}
+.bar{height:8px;border-radius:999px;background:var(--sep);overflow:hidden;margin:10px 0 6px}
+.bar b{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .3s}
+.steps{display:flex;flex-direction:column;gap:10px}
+.st{display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:14px 16px;border:1.5px solid transparent;text-align:right;width:100%}
+.st.next{border-color:var(--ink)}
+.st-ic{width:44px;height:44px;border-radius:14px;background:var(--neutral);color:var(--ink);display:grid;place-items:center;flex:none}
+.st-ic .lu{width:22px;height:22px}
+.st-m{flex:1}
+.st-n{font-size:16px;font-weight:600}
+.st-d{font-size:14px;color:var(--ink2)}
+.st-t{flex:none}
+
+/* צילום */
+.cam{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;background:var(--soft);border-radius:22px;padding:24px 16px;margin:12px 0}
+.cam .ring{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink)}
+.cam .ring .lu{width:28px;height:28px}
+.cam b{font-size:16px}
+.cam span{font-size:14px;color:var(--ink2)}
+
+/* ילדים */
+.kid{border:1.5px solid var(--sep);border-radius:16px;padding:12px;margin-bottom:10px}
+.kid-h{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin-bottom:8px}
+
+/* העלאת קובץ */
+.upl{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 16px;border:1.5px dashed var(--field-line);border-radius:16px;background:#fff;color:var(--ink);font-size:15px;font-weight:500;text-align:right}
+.upl.done{border-style:solid;border-color:var(--sep);background:var(--soft)}
+.upl .x{margin-right:auto;color:var(--ink2);font-size:13px;font-weight:400}
+
+/* ציוד */
+.eq{background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:14px 16px;margin-bottom:10px}
+.eq-h{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;margin-bottom:10px}
+.eq .opts.row .opt{min-height:44px;font-size:15px}
+
+/* שאלת הבנה */
+.fb{margin-top:10px}
+
+/* פנסיה */
+.mgr{background:#fff;border:1.5px solid var(--btn-line);border-radius:22px;padding:14px 16px;margin:12px 0}
+.mgr-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mgr-n{font-size:16px;font-weight:700}
+.mgr-c{font-size:14px;color:var(--ink2);margin:2px 0 8px}
+.mgr-ct{display:flex;flex-wrap:wrap;gap:8px}
+.mgr-ct a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:14px;text-decoration:none}
+.tips{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.tip{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.tip i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--neutral);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.sum{background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:16px;margin:12px 0}
+.sum-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin-bottom:4px}
+.sum-h .chip{margin-right:auto}
+
+/* מסך סיום */
+.badge{width:72px;height:72px;border-radius:50%;background:var(--neutral);color:var(--ink);display:grid;place-items:center;margin:8px auto 12px}
+.badge .lu{width:30px;height:30px}
+.links{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.lnk{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:14px 16px;text-decoration:none;color:var(--ink)}
+.lnk .st-ic{width:40px;height:40px}
+.lnk .m{flex:1}
+.lnk .m b{display:block;font-size:16px}
+.lnk .m span{font-size:14px;color:var(--ink2)}
+
+/* חלונית תחתונה (חתימה) */
+.scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;inset-inline:0;bottom:0;z-index:6;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px 16px;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(39,49,74,.18)}
+.device.desk .sheet{inset-inline:auto;left:50%;width:520px;margin-left:-260px;bottom:18px;border-radius:22px;transform:translateY(130%)}
+.sheet.on,.device.desk .sheet.on{transform:none}
+.grab{width:40px;height:4px;border-radius:999px;background:var(--sep);margin:0 auto 10px}
+.s-label{font-size:18px;font-weight:700;margin:0 0 2px}
+.s-where{font-size:14px;color:var(--ink2);margin:0 0 12px}
+.pad{width:100%;height:180px;border:1.5px solid var(--field-line);border-radius:16px;background:#fff;touch-action:none;display:block}
+.pad-row{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px;font-size:14px;color:var(--ink2)}
+.s-close{display:block;width:100%;background:none;border:0;min-height:44px;color:var(--ink);font-size:14px;margin-top:4px}
+
+/* קונפטי במסך הסיום */
+.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+
+/* הודעה קצרה */
+.toast{position:absolute;left:50%;bottom:150px;z-index:9;transform:translate(-50%,-8px);background:var(--ink);color:#fff;font-size:14px;padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:86%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* מסכים מלאים: נשמר, המשיכ/י מאיפה שעצרת */
+.over{position:absolute;inset:52px 0 0 0;z-index:8;background:var(--bgs);display:none;flex-direction:column}
+.over.on{display:flex}
+.over .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
+.over .ocard{width:100%;max-width:360px;background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.over h2{font-size:24px;font-weight:700;margin:6px 0 0}
+.over p{margin:0;color:var(--ink2);font-size:16px}
+.over .cta{margin-top:10px}
+
+/* טופס 101 מוגדל */
+.fs101{position:absolute;inset:0;z-index:7;background:var(--bgs);display:none;flex-direction:column}
+.fs101.on{display:flex}
+.fs101 .fs-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--sep)}
+.fs101 .fs-top b{font-size:16px}
+.fs101 .fs-body{flex:1;overflow:auto;padding:16px}
+
+/* ===== OFFICIAL FORM 101 DOCUMENT ===== */
+.form101-doc{background:#fff;border:1.5px solid #27314A;border-radius:4px;padding:0;margin-bottom:14px;font-size:10px;direction:rtl;line-height:1.5;color:#27314A;font-family:'Segoe UI',Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.f101-topbar{display:flex;align-items:stretch;border-bottom:1.5px solid #27314A}
+.f101-formno{border-left:1px solid #27314A;padding:6px 8px;font-size:11px;font-weight:700;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:62px}
+.f101-formno span{font-size:8px;font-weight:400;color:#555;margin-top:2px}
+.f101-titlewrap{flex:1;text-align:center;padding:5px 4px}
+.f101-title{font-size:18px;font-weight:800;letter-spacing:1px}
+.f101-title sup,.f101-subtitle sup{font-size:8px}
+.f101-subtitle{font-size:10px;font-weight:600;margin-top:1px}
+.f101-law{font-size:7.5px;color:#444;margin-top:2px}
+.f101-authority{border-right:1px solid #27314A;padding:5px 7px;font-size:8px;font-weight:700;text-align:center;display:flex;flex-direction:column;justify-content:center;line-height:1.3;min-width:42px}
+.f101-taxyear{text-align:center;font-weight:700;font-size:12px;padding:4px;border-bottom:1px solid #27314A;background:#F1F3F7}
+.f101-sec-head{font-weight:800;font-size:10.5px;background:#EEF0F5;border-bottom:1px solid #27314A;border-top:1px solid #27314A;padding:3px 8px}
+.f101-sec-head span{font-weight:400;font-size:9px;color:#555}
+.f101-grid2{display:grid;grid-template-columns:1fr 1fr}
+.f101-cell{padding:4px 8px;border-bottom:1px solid #ccc;border-left:1px solid #eee}
+.f101-cell:nth-child(even){border-left:none}
+.f101-cell.f101-full{border-left:none}
+.f101-cell label{display:block;font-size:8px;color:#777;margin-bottom:1px}
+.f101-cell b{font-size:11px;font-weight:600}
+.f101-checkrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid #ccc}
+.f101-label{font-size:9px;color:#555;font-weight:600}
+.f101-chk{font-size:10px;position:relative;padding-right:16px}
+.f101-chk::before{content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);width:11px;height:11px;border:1px solid #27314A;border-radius:2px;background:#fff}
+.f101-chk.on{font-weight:700}
+.f101-chk.on::before{content:'✓';background:#27314A;color:#fff;font-size:9px;line-height:11px;text-align:center}
+.f101-childtable{width:100%;border-collapse:collapse;font-size:9px}
+.f101-childtable th{background:#F1F3F7;border:1px solid #ccc;padding:3px;font-size:8.5px}
+.f101-childtable td{border:1px solid #ccc;padding:3px 5px;text-align:center}
+.f101-empty{padding:5px 8px;font-size:9px;color:#999;border-bottom:1px solid #ccc}
+.f101-declaration{padding:6px 8px;font-size:9px;color:#333;line-height:1.6}
+.f101-sigrow{display:flex;gap:0;border-top:1px solid #27314A}
+.f101-sigcell{flex:1;padding:6px 8px;border-left:1px solid #ccc}
+.f101-sigcell:first-child{border-left:none}
+.f101-sig-label{font-size:8px;color:#777;margin-bottom:4px}
+.f101-sig-line{border-bottom:1px solid #27314A;min-height:22px;font-size:11px;font-weight:600;padding-bottom:2px}
+.f101-sig-canvaswrap{border-bottom:1px solid #27314A;height:42px;position:relative}
+.f101-sig-canvaswrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.f101-sig-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#bbb;pointer-events:none}
+.f101-docfoot{font-size:7.5px;color:#999;text-align:center;padding:4px;border-top:1px solid #27314A;background:#F4F6FA}
+/* Enlarged document overrides – bigger fonts, single column */
+.form101-doc.f101-large{font-size:15px;border-width:2px;max-width:600px;margin:0 auto}
+.f101-large .f101-formno{font-size:15px;min-width:90px}
+.f101-large .f101-formno span{font-size:11px}
+.f101-large .f101-title{font-size:30px}
+.f101-large .f101-title sup,.f101-large .f101-subtitle sup{font-size:11px}
+.f101-large .f101-subtitle{font-size:15px}
+.f101-large .f101-law{font-size:11px}
+.f101-large .f101-authority{font-size:12px;min-width:64px}
+.f101-large .f101-taxyear{font-size:18px;padding:8px}
+.f101-large .f101-sec-head{font-size:16px;padding:7px 12px}
+.f101-large .f101-sec-head span{font-size:13px}
+.f101-large .f101-grid2{grid-template-columns:1fr}
+.f101-large .f101-cell{padding:8px 12px;border-left:none}
+.f101-large .f101-cell label{font-size:12px;margin-bottom:3px}
+.f101-large .f101-cell b{font-size:18px}
+.f101-large .f101-checkrow{gap:10px;padding:9px 12px}
+.f101-large .f101-label{font-size:14px}
+.f101-large .f101-chk{font-size:15px;padding-right:24px}
+.f101-large .f101-chk::before{width:17px;height:17px}
+.f101-large .f101-chk.on::before{font-size:13px;line-height:17px}
+.f101-large .f101-childtable{font-size:14px}
+.f101-large .f101-childtable th{font-size:13px;padding:6px}
+.f101-large .f101-childtable td{padding:6px 8px}
+.f101-large .f101-empty{font-size:14px;padding:9px 12px}
+.f101-large .f101-declaration{font-size:14px;padding:10px 12px}
+.f101-large .f101-sig-label{font-size:12px}
+.f101-large .f101-sig-line{font-size:18px;min-height:34px}
+.f101-large .f101-sig-canvaswrap{height:60px}
+.f101-large .f101-docfoot{font-size:11px;padding:7px}
+
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="intro">
+    <h1>קליטת עובד/ת · בשפה העיצובית של סינאל</h1>
+    <p>הדגמה של מסכי העובד, בנייד ובמחשב. הנתונים לדוגמה.</p>
+  </div>
+  <div class="stage-row">
+    <div class="seg" role="group" aria-label="תצוגה">
+      <button type="button" id="vPhone" aria-pressed="true">נייד</button>
+      <button type="button" id="vDesk" aria-pressed="false">מחשב</button>
+    </div>
+    <button type="button" class="demo-reset" id="demoReset"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></svg> איפוס ההדגמה</button>
+  </div>
+
+  <div class="device" id="dev">
+    <div class="cust-strip" title="הלוגו מהשדה הקיים של הארגון; צבע הפס מהגדרות התהליכים">
+      <span class="cs-logo" aria-label="לוגו הארגון"><img src="data:image/png;base64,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" alt="סינאל"></span>
+      <span class="cs-hr">משאבי אנוש</span>
+    </div>
+    <div class="sh-bar" id="shBar">
+      <button type="button" class="sh-back" id="shBack" aria-label="חזרה">→</button>
+      <span class="sh-step" id="shStep"></span>
+      <div class="sh-prog" aria-hidden="true"><b id="shProg"></b></div>
+    </div>
+    <div class="sh-nav" id="shNav">
+      <button type="button" class="sh-link" id="toList">חזרה לרשימה</button>
+      <span></span>
+      <button type="button" class="sh-link" id="later">להמשיך אחר כך</button>
+    </div>
+
+    <div class="main" id="main">
+
+      <!-- בחירת פנייה -->
+      <section class="scr on" id="scr-gender" data-title="פנייה">
+        <div class="inner hero">
+          <img src="data:image/png;base64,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" alt="סינאל">
+          <h1 class="title">ברוכ/ה הבא/ה לסינאל</h1>
+          <p class="sub">כדי שנוכל לפנות אליך בצורה הנכונה, איך תרצ/י שנפנה אליך?</p>
+          <div class="gender" role="group" aria-label="פנייה">
+            <button type="button" class="opt" data-g="f" aria-pressed="false"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M12 15v7" /> <path d="M9 19h6" /> <circle cx="12" cy="9" r="6" /></svg><span>בלשון נקבה</span></button>
+            <button type="button" class="opt" data-g="m" aria-pressed="false"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M16 3h5v5" /> <path d="m21 3-6.75 6.75" /> <circle cx="10" cy="14" r="6" /></svg><span>בלשון זכר</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- פתיחה -->
+      <section class="scr" id="scr-welcome">
+        <div class="inner">
+          <div class="hero" style="padding-bottom:0">
+            <h1 class="title" id="welcomeTitle">היי שחר, ברוכה הבאה לסינאל! 👋</h1>
+            <p class="sub">כדי שהיום הראשון יעבור חלק, צוות משאבי האנוש שלח אליך כמה שלבים קצרים למילוי מראש.</p>
+          </div>
+          <div class="card"><div class="rows">
+            <div class="rw"><span class="k">שם</span><span class="v">שחר כהן</span></div>
+            <div class="rw"><span class="k">תפקיד</span><span class="v">מנהל/ת תפעול</span></div>
+            <div class="rw"><span class="k">תאריך התחלה</span><span class="v">10/06/2026</span></div>
+            <div class="rw"><span class="k">מנהל/ת ישיר/ה</span><span class="v">רונית כהן</span></div>
+          </div></div>
+          <div class="note"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg><span>כל התהליך אורך כ-15 דקות. אפשר לעצור ולחזור בכל שלב, ומה שמילאת נשמר.</span></div>
+        </div>
+      </section>
+
+      <!-- רשימת השלבים -->
+      <section class="scr" id="scr-list">
+        <div class="inner">
+          <h1 class="title">הקליטה שלך</h1>
+          <p class="sub">6 שלבים קצרים. אפשר למלא בכל סדר.</p>
+          <div class="prog-card">
+            <div class="pc-top"><span><b id="lDone">0</b> מתוך 6 שלבים הושלמו</span><span id="lLeft">כ-14 דקות נותרו</span></div>
+            <div class="bar"><b id="lBar" style="width:0"></b></div>
+          </div>
+          <div class="steps" id="steps"></div>
+        </div>
+      </section>
+
+      <!-- שלב 1: טופס 101 -->
+      <section class="scr" id="scr-f101">
+        <div class="inner">
+          <h1 class="title">טופס 101</h1>
+          <p class="sub">במקום למלא טופס ארוך, מצלמים את תעודת הזהות והספח, ואנחנו ממלאים את הפרטים.</p>
+          <span class="chip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> כ-4 דקות</span>
+
+          <div id="idStep">
+            <div class="sec-h">צילום תעודת הזהות</div>
+            <div class="cam" id="cam1">
+              <div class="ring"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13 19a4 4 0 0 0-8 0" /> <path d="M16 10h2" /> <path d="M16 14h2" /> <circle cx="9" cy="12" r="3" /> <rect x="2" y="5" width="20" height="14" rx="2" /></svg></div>
+              <b>מקמ/י את תעודת הזהות במסגרת</b>
+              <span>הצילום מאובטח ונשמר רק לצורך הקליטה</span>
+              <button type="button" class="btn2" id="shotId"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /></svg> צילום (הדגמה)</button>
+            </div>
+          </div>
+          <div id="spStep" class="hidden">
+            <div class="note"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg><span>תעודת הזהות צולמה.</span></div>
+            <div class="sec-h">צילום הספח</div>
+            <div class="cam">
+              <div class="ring"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg></div>
+              <b>עכשיו מקמ/י את הספח במסגרת</b>
+              <span>מצב משפחתי, ילדים וכתובת נלקחים מהספח</span>
+              <button type="button" class="btn2" id="shotSp"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /></svg> צילום הספח (הדגמה)</button>
+            </div>
+          </div>
+
+          <div id="formStep" class="hidden">
+            <div class="note"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg><span>תעודת הזהות והספח צולמו, והפרטים מולאו. בדוק/י ותקנ/י אם צריך.</span></div>
+
+            <div class="card">
+              <h2>פרטי המעסיק</h2>
+              <p class="lead">לקריאה בלבד</p>
+              <div class="grid g2">
+                <div class="fl"><label for="e-name">שם המעסיק</label><input class="in ro" id="e-name" value="סינאל בע&quot;מ" readonly></div>
+                <div class="fl"><label for="e-tik">מספר תיק ניכויים</label><input class="in ro" id="e-tik" value="935157461" readonly></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>הפרטים שלך</h2>
+              <p class="lead"><span class="src"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 12h10" /></svg> זוהה מתעודת הזהות</span> · אפשר לתקן</p>
+              <div class="grid g2">
+                <div class="fl"><label for="f-name">שם מלא</label><input class="in" id="f-name" value="שחר כהן"></div>
+                <div class="fl"><label for="f-id">מספר זהות</label><input class="in" id="f-id" value="037451829" inputmode="numeric"></div>
+                <div class="fl"><label for="f-dob">תאריך לידה</label><input class="in" id="f-dob" value="15/04/1992" inputmode="numeric" placeholder="DD/MM/YYYY"></div>
+                <div class="fl"><label for="f-addr">כתובת</label><input class="in" id="f-addr" value="רחוב הברוש 12, רמת גן"></div>
+                <div class="fl"><label for="f-marital">מצב משפחתי</label>
+                  <select class="in" id="f-marital"><option>נשוי/ה</option><option>רווק/ה</option><option selected>גרוש/ה</option><option>אלמן/ה</option></select></div>
+                <div class="fl"><label for="f-gender">מין</label>
+                  <select class="in" id="f-gender"><option>נקבה</option><option>זכר</option></select></div>
+                <div class="fl"><label for="f-email">דוא"ל</label><input class="in" id="f-email" type="email" placeholder="name@example.com" dir="ltr" style="text-align:right"><div class="err" id="err-f-email"></div></div>
+                <div class="fl"><label for="f-kupah">חבר/ה בקופת חולים?</label>
+                  <select class="in" id="f-kupah"><option value="">בחר/י</option><option value="yes">כן</option><option value="no">לא</option></select><div class="err" id="err-f-kupah"></div></div>
+                <div class="fl hidden" id="kupahNameF"><label for="f-kupah-name">שם קופת החולים</label>
+                  <select class="in" id="f-kupah-name"><option value="">בחר/י</option><option>מכבי</option><option>כללית</option><option>מאוחדת</option><option>לאומית</option></select><div class="err" id="err-f-kupah-name"></div></div>
+                <div class="fl"><label for="f-kibbutz">חבר/ה בקיבוץ או במושב שיתופי?</label>
+                  <select class="in" id="f-kibbutz"><option value="no">לא</option><option value="yes">כן</option></select></div>
+                <div class="fl hidden" id="kibbutzNameF"><label for="f-kibbutz-name">שם הקיבוץ או המושב</label><input class="in" id="f-kibbutz-name"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>ילדים עד גיל 19</h2>
+              <p class="lead"><span class="src"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M7 12h10" /></svg> זוהה מהספח</span> · אפשר להוסיף ולתקן</p>
+              <div id="kids"></div>
+              <button type="button" class="btn2" id="addKid"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></svg> הוספת ילד/ה</button>
+            </div>
+
+            <div class="card hidden" id="spouseCard">
+              <h2>בן/בת הזוג</h2>
+              <div class="grid g2">
+                <div class="fl"><label for="f-spouse-name">שם מלא</label><input class="in" id="f-spouse-name"></div>
+                <div class="fl"><label for="f-spouse-id">מספר זהות</label><input class="in" id="f-spouse-id" inputmode="numeric"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>עבודה נוספת</h2>
+              <p class="lead">אם זו עבודתך היחידה, אפשר להשאיר ריק.</p>
+              <div class="grid g2">
+                <div class="fl"><label for="d-emp-name">שם המעסיק הנוסף</label><input class="in" id="d-emp-name"></div>
+                <div class="fl"><label for="d-emp-income">הכנסה חודשית משוערת (₪)</label><input class="in" id="d-emp-income" inputmode="decimal"></div>
+              </div>
+              <div class="note"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></svg><span>כשיש יותר ממעסיק אחד צריך תיאום מס. נסביר איך בסיום הקליטה.</span></div>
+            </div>
+
+            <div class="card">
+              <h2>הכנסות אחרות</h2>
+              <p class="lead">אפשר לבחור כמה. אם אין, אפשר לדלג.</p>
+              <div class="opts" id="incOpts">
+                <button type="button" class="opt" aria-pressed="false">משכורת ממעסיק נוסף</button>
+                <button type="button" class="opt" aria-pressed="false">קצבה (ביטוח לאומי או פנסיה)</button>
+                <button type="button" class="opt" aria-pressed="false">מלגה</button>
+                <button type="button" class="opt" aria-pressed="false">שכר דירה</button>
+                <button type="button" class="opt" aria-pressed="false">הכנסה מעסק</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>הקלות וזיכויי מס</h2>
+              <p class="lead">לא בטוח/ה אם מגיע לך? סמנ/י כל מצב שמתאים, ונבדוק בשבילך.</p>
+              <div class="opts" id="benOpts">
+                <button type="button" class="opt" aria-pressed="false">עולה חדש/ה (5 השנים הראשונות)</button>
+                <button type="button" class="opt" aria-pressed="false">הורה יחיד/ה</button>
+                <button type="button" class="opt" aria-pressed="false">חייל/ת משוחרר/ת (עד 36 חודשים)</button>
+                <button type="button" class="opt" aria-pressed="false">סיום לימודים אקדמיים</button>
+                <button type="button" class="opt" aria-pressed="false">בעל/ת תעודת נכות</button>
+                <button type="button" class="opt" aria-pressed="false">תושב/ת יישוב מזכה</button>
+                <button type="button" class="opt" aria-pressed="false">הורה לילד/ה עם צרכים מיוחדים</button>
+              </div>
+              <div id="benUpl" class="hidden" style="margin-top:12px">
+                <button type="button" class="upl" data-name="אישור לזיכוי"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></svg> העלאת מסמך תומך<span class="x">אפשר גם בהמשך</span></button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>חשבון בנק לתשלום השכר</h2>
+              <div class="grid g2">
+                <div class="fl"><label for="bank">בנק</label>
+                  <select class="in" id="bank"><option value="">בחר/י בנק</option><option value="12">בנק הפועלים (12)</option><option value="10">בנק לאומי (10)</option><option value="17">בנק מרכנתיל (17)</option><option value="11">בנק דיסקונט (11)</option><option value="20">בנק מזרחי טפחות (20)</option></select><div class="err" id="err-bank"></div></div>
+                <div class="fl"><label for="branch">סניף</label>
+                  <select class="in" id="branch"><option value="">בחר/י קודם בנק</option></select><div class="err" id="err-branch"></div></div>
+                <div class="fl"><label for="acct">מספר חשבון</label><input class="in" id="acct" inputmode="numeric"><div class="err" id="err-acct"></div></div>
+                <div class="fl"><span class="lbl">אישור ניהול חשבון</span>
+                  <button type="button" class="upl" data-name="אישור ניהול חשבון"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></svg> העלאת אישור או צ'ק מבוטל</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- שלב 1: טופס 101 לחתימה -->
+      <section class="scr" id="scr-f101doc">
+        <div class="inner">
+          <h1 class="title">טופס 101 לחתימה</h1>
+          <p class="sub">זה הטופס הרשמי, עם הפרטים שמילאת. בדוק/י שהכל נכון וחתמ/י.</p>
+          <button type="button" class="btn2" id="enlarge"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="m21 3-7 7" /> <path d="m3 21 7-7" /> <path d="M9 21H3v-6" /></svg> הגדלת הטופס</button>
+          <div style="margin-top:12px"><!-- ====== OFFICIAL FORM 101 DOCUMENT ====== -->
+    <div class="form101-doc" id="form101-doc">
+
+      <!-- TOP STRIP: form numbers + title + authority -->
+      <div class="f101-topbar">
+        <div class="f101-formno">0101/130<br><span>דף 1 מתוך 2</span></div>
+        <div class="f101-titlewrap">
+          <div class="f101-title">כרטיס עובד<sup>(1)</sup></div>
+          <div class="f101-subtitle">ובקשה להקלה ולתיאום מס על ידי המעסיק<sup>(1)</sup></div>
+          <div class="f101-law">לפי תקנות מס הכנסה (ניכוי ממשכורת ומשכר עבודה), התשנ"ג – 1993</div>
+        </div>
+        <div class="f101-authority">רשות<br>המסים<br>בישראל</div>
+      </div>
+      <div class="f101-taxyear">שנת המס <span id="p101-taxyear">2026</span></div>
+
+      <!-- סעיף א -->
+      <div class="f101-sec-head">א. פרטי המעסיק <span>(למילוי ע"י המעסיק)</span></div>
+      <div class="f101-grid2">
+        <div class="f101-cell"><label>שם</label><b id="p101-emp-name">סינאל בע"מ</b></div>
+        <div class="f101-cell"><label>מספר תיק ניכויים</label><b>935157461</b></div>
+        <div class="f101-cell"><label>כתובת</label><b>תל אביב</b></div>
+        <div class="f101-cell"><label>מספר טלפון</label><b>03-1234567</b></div>
+      </div>
+
+      <!-- סעיף ב -->
+      <div class="f101-sec-head">ב. פרטי העובד/ת</div>
+      <div class="f101-grid2">
+        <div class="f101-cell"><label>שם משפחה ושם פרטי</label><b id="p101-name">שחר כהן</b></div>
+        <div class="f101-cell"><label>מספר זהות</label><b id="p101-id">037451829</b></div>
+        <div class="f101-cell"><label>תאריך לידה</label><b id="p101-dob">15/04/1992</b></div>
+        <div class="f101-cell"><label>מין</label><b id="p101-gender">נקבה</b></div>
+      </div>
+      <div class="f101-cell f101-full"><label>כתובת מגורים</label><b id="p101-addr">רחוב הברוש 12, רמת גן</b></div>
+      <div class="f101-grid2">
+        <div class="f101-cell"><label>דואר אלקטרוני</label><b id="p101-email" dir="ltr">—</b></div>
+        <div class="f101-cell"><label>טלפון</label><b id="p101-phone">—</b></div>
+      </div>
+      <div class="f101-checkrow">
+        <span class="f101-label">מצב משפחתי:</span>
+        <span class="f101-chk" data-opt="נשוי/ה" id="p101-ms-married">נשוי/ה</span>
+        <span class="f101-chk" data-opt="רווק/ה" id="p101-ms-single">רווק/ה</span>
+        <span class="f101-chk" data-opt="גרוש/ה" id="p101-ms-divorced">גרוש/ה</span>
+        <span class="f101-chk" data-opt="אלמן/ה" id="p101-ms-widow">אלמן/ה</span>
+      </div>
+      <div class="f101-checkrow">
+        <span class="f101-label">תושב ישראל:</span>
+        <span class="f101-chk on">כן</span><span class="f101-chk">לא</span>
+        <span class="f101-label" style="margin-right:14px">חבר בקופת חולים:</span>
+        <span class="f101-chk" id="p101-kupah-yes">כן <span id="p101-kupah-name"></span></span>
+        <span class="f101-chk" id="p101-kupah-no">לא</span>
+      </div>
+      <div class="f101-checkrow">
+        <span class="f101-label">חבר קיבוץ/מושב שיתופי:</span>
+        <span class="f101-chk" id="p101-kibbutz-yes">כן <span id="p101-kibbutz-name"></span></span>
+        <span class="f101-chk" id="p101-kibbutz-no">לא</span>
+      </div>
+
+      <!-- סעיף ג -->
+      <div class="f101-sec-head">ג. פרטים על ילדים שטרם מלאו להם 19 שנה</div>
+      <div id="p101-children-table"></div>
+
+      <!-- סעיף ד -->
+      <div class="f101-sec-head">ד. פרטים על הכנסותיי ממעסיק זה</div>
+      <div class="f101-checkrow">
+        <span class="f101-chk on" id="p101-income-type">משכורת חודש</span>
+        <span class="f101-label" style="margin-right:14px">תאריך תחילת עבודה:</span>
+        <b id="p101-start-date">01/06/2026</b>
+      </div>
+      <div class="f101-checkrow" id="p101-extra-emp-row" style="display:none">
+        <span class="f101-label">מעסיק נוסף:</span> <b id="p101-extra-emp">—</b>
+      </div>
+
+      <!-- סעיף ה -->
+      <div class="f101-sec-head">ה. פרטים על הכנסות אחרות</div>
+      <div class="f101-checkrow" id="p101-other-income">
+        <span class="f101-chk on">אין לי הכנסות אחרות לרבות מלגות</span>
+      </div>
+
+      <!-- סעיף ו -->
+      <div id="p101-spouse-section" style="display:none">
+        <div class="f101-sec-head">ו. פרטים על בן/בת הזוג</div>
+        <div class="f101-cell f101-full"><label>שם / מספר זהות</label><b id="p101-spouse">—</b></div>
+      </div>
+
+      <!-- סעיף ט -->
+      <div class="f101-sec-head">ט. הקלות מס וזיכויים</div>
+      <div class="f101-checkrow" id="p101-benefits">
+        <span class="f101-chk on">לא סומנו הקלות מס</span>
+      </div>
+
+      <!-- סעיף י -->
+      <div class="f101-sec-head">י. הצהרה</div>
+      <div class="f101-declaration">אני מצהיר/ה כי הפרטים שמסרתי בטופס זה הינם מלאים ונכונים. ידוע לי שהשמטת פרטים או מסירת פרטים לא נכונים הינה עבירה על פקודת מס הכנסה.</div>
+
+      <!-- SIGNATURE AREA -->
+      <div class="f101-sigrow">
+        <div class="f101-sigcell">
+          <div class="f101-sig-label">תאריך</div>
+          <div class="f101-sig-line" id="p101-date"></div>
+        </div>
+        <div class="f101-sigcell" style="flex:2">
+          <div class="f101-sig-label">חתימת העובד/ת</div>
+          <div class="f101-sig-canvaswrap">
+            <img id="sig-img-101" style="height:100%;display:none">
+            <div id="sig-doc-ph-101" class="f101-sig-ph">החתימה תופיע כאן</div>
+          </div>
+        </div>
+      </div>
+      <div class="f101-docfoot">קוד מסמך 156 · נוצר דיגיטלית במערכת סינאל</div>
+    </div>
+    <!-- ====== /OFFICIAL FORM 101 DOCUMENT ====== --></div>
+          <div class="note"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></svg><span>הפרטים יאומתו מול ביטוח לאומי לצורך הקליטה לשכר. האימות לא מעכב את השלמת התהליך.</span></div>
+          <div class="sec-h"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg> חתימה</div>
+          <button type="button" class="sigbox" id="sigbox-f101" data-sig="f101"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg><span>לחצ/י לחתימה</span></button>
+          <div class="consent" id="cons-f101" role="checkbox" aria-checked="false" tabindex="0"><span class="box"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span><span>קראתי את הפרטים ואני מאשר/ת שהם נכונים</span></div>
+        </div>
+      </section>
+
+      <!-- שלב 2: חוזה העסקה -->
+      <section class="scr" id="scr-contract">
+        <div class="inner">
+          <h1 class="title">חוזה ההעסקה שלך</h1>
+          <p class="sub">עיקרי התנאים, המסמך המלא וחתימה.</p>
+          <span class="chip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> כ-3 דקות</span>
+          <div class="card"><div class="rows">
+            <div class="rw"><span class="k">תפקיד</span><span class="v">מנהל/ת תפעול</span></div>
+            <div class="rw"><span class="k">שכר חודשי</span><span class="v">14,500 ₪ ברוטו</span></div>
+            <div class="rw"><span class="k">שעות עבודה</span><span class="v">186 שעות בחודש, גמיש</span></div>
+            <div class="rw"><span class="k">ימי חופשה</span><span class="v">14 ימים בשנה</span></div>
+            <div class="rw"><span class="k">תנאים סוציאליים</span><span class="v">פנסיה וקרן השתלמות</span></div>
+          </div></div>
+          <div class="sec-h"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg> המסמך המלא</div>
+          <div class="docbox" id="doc-contract">
+            <div class="dtxt">
+              <h3>הסכם העסקה · סינאל בע"מ</h3>
+              <p>הסכם זה נערך בין סינאל בע"מ (להלן: "המעסיק") לבין שחר כהן (להלן: "העובד/ת").</p>
+              <p><b>1. תקופת ההעסקה.</b> ההעסקה תחל ביום 10/06/2026 ותהיה לתקופה בלתי מוגבלת, בכפוף להוראות הסכם זה.</p>
+              <p><b>2. תפקיד ושכר.</b> העובד/ת יועסק/תועסק בתפקיד מנהל/ת תפעול. השכר החודשי ברוטו הוא 14,500 ₪.</p>
+              <p><b>3. שעות עבודה.</b> 186 שעות בחודש בממוצע, עם גמישות בשעות הנוכחות.</p>
+              <p><b>4. חופשה ומחלה.</b> 14 ימי חופשה בשנה. ימי מחלה לפי החוק.</p>
+              <p><b>5. תנאים סוציאליים.</b> המעסיק יפריש לפנסיה ולקרן השתלמות לפי החוק.</p>
+              <p><b>6. סיום ההעסקה.</b> כל צד רשאי לסיים את ההסכם בהודעה מוקדמת של 30 ימים.</p>
+              <p><b>7. סעיף 14.</b> ההפקדות לפנסיה מחליפות את פיצויי הפיטורים, לפי סעיף 14 לחוק.</p>
+              <p><b>8. כללי.</b> הסכם זה כפוף לדיני מדינת ישראל ולחוקי העבודה.</p>
+            </div>
+            <div class="dind"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg><span>גלול/י עד סוף המסמך</span></div>
+          </div>
+          <div class="consent locked" id="cons-contract" role="checkbox" aria-checked="false" aria-disabled="true" tabindex="0"><span class="box"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span><span>קראתי והבנתי את המסמך המלא</span></div>
+          <div class="sec-h"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg> חתימה</div>
+          <button type="button" class="sigbox" id="sigbox-contract" data-sig="contract"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13 21h8" /> <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg><span>לחצ/י לחתימה</span></button>
+          <p class="sec-p">עותק חתום יישלח אליך בדוא"ל.</p>
+        </div>
+      </section>
+
+      <!-- שלב 3: סעיף 14 -->
+      <section class="scr" id="scr-s14">
+        <div class="inner">
+          <h1 class="title">סעיף 14: פיצויים ופנסיה</h1>
+          <p class="sub">שווה להכיר את ההסדר שלך.</p>
+          <span class="chip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> כ-2 דקות</span>
+          <div class="card">
+            <h2>מה זה סעיף 14?</h2>
+            <p class="lead" style="margin-bottom:8px">ההפקדות של המעסיק לפנסיה שלך מחליפות את פיצויי הפיטורים. הכסף שלך בכל מצב.</p>
+            <div class="tips" style="margin:0">
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>הכסף נצבר בקרן הפנסיה שלך כבר מהחודש הראשון</span></div>
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>הוא שלך גם אם תעזוב/תעזבי וגם אם תפוטר/י</span></div>
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>הוא עובר איתך גם למקום העבודה הבא</span></div>
+            </div>
+          </div>
+          <div class="sec-h"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></svg> המסמך המלא</div>
+          <div class="docbox" id="doc-s14">
+            <div class="dtxt">
+              <h3>הצהרת עובד · סעיף 14 לחוק פיצויי פיטורים</h3>
+              <p>אני, שחר כהן, מצהיר/ה שקראתי והבנתי את תנאי סעיף 14 לחוק פיצויי פיטורים, התשכ"ג-1963.</p>
+              <p>1. ההפקדות שהמעסיק יבצע לקרן הפנסיה שלי יחליפו את פיצויי הפיטורים שמגיעים לי לפי החוק.</p>
+              <p>2. הכספים שייצברו בקרן הפנסיה יעמדו לרשותי עם סיום יחסי העבודה, בלי קשר לנסיבות הסיום.</p>
+              <p>3. אני מוותר/ת על פיצויי פיטורים ישירים מהמעסיק בעבור תקופת ההעסקה.</p>
+            </div>
+            <div class="dind"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg><span>גלול/י עד סוף המסמך</span></div>
+          </div>
+          <div class="consent locked" id="cons-s14" role="checkbox" aria-checked="false" aria-disabled="true" tabindex="0"><span class="box"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span><span>קראתי והבנתי</span></div>
+        </div>
+      </section>
+
+      <!-- שלב 4: נהלי החברה -->
+      <section class="scr" id="scr-policy">
+        <div class="inner">
+          <h1 class="title">נהלי החברה</h1>
+          <p class="sub">כמה כללים בסיסיים שחשוב להכיר.</p>
+          <span class="chip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> כ-2 דקות</span>
+          <div class="card">
+            <h2>מניעת הטרדה מינית</h2>
+            <p class="lead" style="margin-bottom:8px">סינאל מחויבת לסביבת עבודה בטוחה ומכבדת. הטרדה מינית, כולל הערות, הצעות או רמיזות, אינה מקובלת בשום מצב.</p>
+            <div class="sec-p" style="margin:0 0 4px;color:var(--ink);font-weight:600">איך פונים</div>
+            <div class="tips" style="margin:0 0 12px">
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg><span>פנייה ישירה לממונה</span></div>
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg><span>תיבת דיווח אנונימית</span></div>
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg><span>כל פנייה נבדקת בדיסקרטיות</span></div>
+            </div>
+            <div class="rows" style="background:var(--soft);border-radius:16px;padding:4px 14px">
+              <div class="rw"><span class="k">ממונה למניעת הטרדה</span><span class="v">רונית כהן</span></div>
+              <div class="rw"><span class="k">דוא"ל</span><span class="v" dir="ltr">ronit@synel.co.il</span></div>
+            </div>
+          </div>
+          <div class="sec-h"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /> <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.465" /> <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.465" /> <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg> שאלת הבנה</div>
+          <div class="card">
+            <p style="margin:0 0 12px;font-weight:600">עובדת חדשה מקבלת מחמאה על המראה שלה כל בוקר. זה:</p>
+            <div class="opts" id="quiz">
+              <button type="button" class="opt" data-a="w" aria-pressed="false">בסדר גמור</button>
+              <button type="button" class="opt" data-a="w" aria-pressed="false">תלוי בעובדת</button>
+              <button type="button" class="opt" data-a="r" aria-pressed="false">לא בסדר, צריך לדווח</button>
+            </div>
+            <div id="quizFb" class="fb"></div>
+          </div>
+          <div class="consent" id="cons-policy" role="checkbox" aria-checked="false" tabindex="0"><span class="box"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span><span>קראתי והבנתי</span></div>
+          <p class="sec-p">שאלת ההבנה נועדה לעזור לך. התשובה לא נשמרת בתיק העובד.</p>
+        </div>
+      </section>
+
+      <!-- שלב 5: ציוד -->
+      <section class="scr" id="scr-equip">
+        <div class="inner">
+          <h1 class="title">ציוד והרשאות</h1>
+          <p class="sub">אשר/י שקיבלת כל פריט. אם יש תקלה, ספר/י לנו.</p>
+          <span class="chip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> כ-2 דקות</span>
+          <div id="eqList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- שלב 6: פנסיה (שאלון קופה, בלי מסלקה) -->
+      <section class="scr" id="scr-pension">
+        <div class="inner">
+          <h1 class="title">קרן הפנסיה שלך</h1>
+          <p class="sub">כדי שההפרשות לפנסיה יתחילו נכון מהיום הראשון.</p>
+          <span class="chip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> כ-2 דקות</span>
+          <div id="penArea" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- סיום -->
+      <section class="scr" id="scr-done">
+        <div class="inner" style="text-align:center">
+          <div class="badge"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></div>
+          <h1 class="title" id="doneTitle">שחר, סיימת! 🎉<br>ברוכה הבאה לסינאל</h1>
+          <p class="sub">כל הפרטים נקלטו. נתראה ביום הראשון.</p>
+          <div class="card" style="text-align:right">
+            <h2>מה הלאה?</h2>
+            <div class="tips" style="margin:8px 0 0">
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg><span>יישלח אליך דוא"ל עם סיכום הקליטה, החוזה החתום ומה שבחרת לגבי הפנסיה</span></div>
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg><span>ביום הראשון תפגש/י את המנהל/ת שלך לסיור היכרות</span></div>
+              <div class="tip"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg><span>יש שאלות? צוות משאבי האנוש זמין בשבילך</span></div>
+            </div>
+          </div>
+          <div class="links" style="text-align:right">
+            <a class="lnk" href="https://www.synel.co.il" target="_blank" rel="noopener"><span class="st-ic"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></svg></span><span class="m"><b>אתר החברה</b><span dir="ltr">www.synel.co.il</span></span><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            <a class="lnk" href="#" onclick="return false"><span class="st-ic"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></svg></span><span class="m"><b>אפליקציית סינאל</b><span>להורדה לנייד</span></span><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            <a class="lnk" href="#" onclick="return false"><span class="st-ic"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg></span><span class="m"><b>פורטל העובדים</b><span>תלושים, חופשות ופניות</span></span><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="foot" id="foot">
+      <div class="need" id="need"></div>
+      <button type="button" class="cta" id="cta">המשך</button>
+    </div>
+
+    <!-- חלונית חתימה -->
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sLabel">
+      <div class="grab"></div>
+      <p class="s-label" id="sLabel">חתימה</p>
+      <p class="s-where" id="sWhere">חתמ/י באצבע או בעכבר בתוך המסגרת</p>
+      <canvas class="pad" id="pad"></canvas>
+      <div class="pad-row"><span>החתימה תופיע במסמך</span><button type="button" class="btn2" id="padClear"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" /></svg> ניקוי</button></div>
+      <button type="button" class="cta off" id="padOk">שמירת החתימה</button>
+      <button type="button" class="s-close" id="padClose">ביטול</button>
+    </div>
+
+    <!-- טופס 101 מוגדל -->
+    <div class="fs101" id="fs101">
+      <div class="fs-top"><b>טופס 101</b><button type="button" class="btn2" id="fsClose"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg> סגירה</button></div>
+      <div class="fs-body" id="fsBody"></div>
+    </div>
+
+    <!-- נשמר -->
+    <div class="over" id="ovSaved">
+      <div class="body"><div class="ocard">
+        <div class="badge"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></svg></div>
+        <h2>נשמר</h2>
+        <p>מה שמילאת נשמר. אפשר לחזור מהקישור שקיבלת, בכל זמן.</p>
+        <button type="button" class="cta" id="ovBack">חזרה לקליטה</button>
+      </div></div>
+    </div>
+
+    <!-- המשיכ/י מאיפה שעצרת -->
+    <div class="over" id="ovResume">
+      <div class="body"><div class="ocard">
+        <div class="badge"><svg class="lu" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></svg></div>
+        <h2>המשיכ/י מאיפה שעצרת</h2>
+        <p id="resumeTxt">עצרת בשלב</p>
+        <button type="button" class="cta" id="resumeGo">המשך/י משם</button>
+        <button type="button" class="txtlink" id="resumeNew">התחל/י מחדש</button>
+      </div></div>
+    </div>
+
+    <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+var ICONS={"venus": "<path d=\"M12 15v7\" /> <path d=\"M9 19h6\" /> <circle cx=\"12\" cy=\"9\" r=\"6\" />", "mars": "<path d=\"M16 3h5v5\" /> <path d=\"m21 3-6.75 6.75\" /> <circle cx=\"10\" cy=\"14\" r=\"6\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "id-card": "<path d=\"M13 19a4 4 0 0 0-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "file-signature": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\" /> <path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\" /> <path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\" /> <path d=\"M8 18h1\" />", "scale": "<path d=\"M12 3v18\" /> <path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\" /> <path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\" /> <path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\" /> <path d=\"M7 21h10\" />", "book-open": "<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />", "laptop": "<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> <path d=\"M20.054 15.987H3.946\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "badge": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76\" />", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /> <line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />", "check-circle": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />", "pen-line": "<path d=\"M13 21h8\" /> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />", "maximize-2": "<path d=\"M15 3h6v6\" /> <path d=\"m21 3-7 7\" /> <path d=\"m3 21 7-7\" /> <path d=\"M9 21H3v-6\" />", "eraser": "<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /> <path d=\"m5.082 11.09 8.828 8.828\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "building-2": "<path d=\"M10 12h4\" /> <path d=\"M10 8h4\" /> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /> <path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" /> <path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />", "brain": "<path d=\"M12 18V5\" /> <path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\" /> <path d=\"M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294\" /> <path d=\"M17.996 5.125a4 4 0 0 1 2.526 5.77\" /> <path d=\"M18 18a4 4 0 0 0 2-7.465\" /> <path d=\"M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517\" /> <path d=\"M6 18a4 4 0 0 1-2-7.465\" /> <path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\" />", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /> <path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /> <path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /> <path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /> <path d=\"M7 12h10\" />", "upload": "<path d=\"M12 3v12\" /> <path d=\"m17 8-5-5-5 5\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "landmark": "<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />", "list-checks": "<path d=\"M13 5h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 19h8\" /> <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" />", "arrow-left": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" />", "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />", "party-popper": "<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\" /> <path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\" /> <path d=\"M15 2h.01\" /> <path d=\"M21 16h.01\" /> <path d=\"M22 11.764a3 3 0 0 0-4.246.247\" /> <path d=\"M22 7h.01\" /> <path d=\"M3.828 15.828 8.13 20.13\" /> <path d=\"m5.46 11.462 7.001 7\" /> <path d=\"M6 3h.01\" /> <path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\" />", "briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\" />", "paperclip": "<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\" />", "home": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />"};
+function ic(n,s){return '<svg class="lu" aria-hidden="true" width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24">'+(ICONS[n]||'')+'</svg>';}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function z(n){return (n<10?'0':'')+n;}
+function ddmmyyyy(d){return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear();}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return ddmmyyyy(d);}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},2400);}
+
+/* ── שלבי הקליטה ── */
+var STEPS=[
+  {id:'f101',name:'טופס 101',desc:'צילום תעודת זהות וספח, ופרטים לשכר',icon:'id-card',min:4},
+  {id:'contract',name:'חוזה העסקה',desc:'עיקרי התנאים וחתימה',icon:'file-signature',min:3},
+  {id:'s14',name:'סעיף 14',desc:'פיצויים ופנסיה',icon:'scale',min:2},
+  {id:'policy',name:'נהלי החברה',desc:'מניעת הטרדה ושאלת הבנה',icon:'book-open',min:2},
+  {id:'equip',name:'ציוד והרשאות',desc:'אישור קבלת הציוד',icon:'laptop',min:2},
+  {id:'pension',name:'פנסיה',desc:'קרן הפנסיה שלך',icon:'shield',min:2}
+];
+var KEY='synelOnboardingDL1';
+var S={g:null,done:[],scr:'gender',sigs:{},cons:{},read:{},quiz:null,eq:{},pen:null};
+var hist=[];
+function stepIndex(scr){if(scr==='f101doc')return 0;for(var i=0;i<STEPS.length;i++)if(STEPS[i].id===scr)return i;return -1;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ocr:!!S.ocr,g:S.g,done:S.done,scr:S.scr,cons:S.cons,read:S.read,eq:S.eq,pen:S.pen,quiz:S.quiz}));}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEY)||'null');return x;}catch(e){return null;}}
+
+/* ── ניווט ── */
+function show(scr,opts){
+  opts=opts||{};
+  if(!opts.noHist&&S.scr&&S.scr!==scr)hist.push(S.scr);
+  S.scr=scr;
+  document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+scr);});
+  $('main').scrollTop=0;
+  var i=stepIndex(scr);
+  var stepScreen=i>=0;
+  $('shBar').classList.toggle('hidden',!stepScreen);
+  $('shNav').classList.toggle('hidden',!(stepScreen||scr==='list'));
+  $('toList').style.visibility=stepScreen?'visible':'hidden';
+  if(stepScreen){
+    $('shStep').textContent='שלב '+(i+1)+' מתוך '+STEPS.length;
+    $('shProg').style.width=((i+1)/STEPS.length*100)+'%';
+  }
+  if(scr==='list')renderList();
+  if(scr==='equip')renderEq();
+  if(scr==='pension'){if(!S.pen)S.pen={view:'q',has:null,choice:null,file:null,later:false,fund:'',policy:'',agentName:'',agentPhone:'',mgrConsent:false,viaUnsure:false,cons:false,ph:[]};renderPen();}
+  refreshFoot();
+  if(!opts.noSave)save();
+}
+function back(){
+  if(S.scr==='pension'&&S.pen&&S.pen.ph&&S.pen.ph.length){S.pen.view=S.pen.ph.pop();renderPen();refreshFoot();save();return;}
+  if(S.scr==='f101doc'){show('f101',{noHist:true});return;}
+  show('list',{noHist:true});
+}
+$('shBack').onclick=back;
+$('toList').onclick=function(){show('list',{noHist:true});};
+$('later').onclick=function(){save();$('ovSaved').classList.add('on');};
+$('ovBack').onclick=function(){$('ovSaved').classList.remove('on');};
+
+function complete(id){
+  if(S.done.indexOf(id)<0)S.done.push(id);
+  var st=STEPS[stepIndex(id)];
+  if(S.done.length===STEPS.length){show('done',{noHist:true});confetti();return;}
+  show('list',{noHist:true});
+  toast(st.name+' הושלם');
+}
+
+/* ── תחתית: שורת הסבר וכפתור ראשי ── */
+var FOOT={
+  gender:function(){return S.g?{label:'המשך',go:function(){show('welcome');}}:{label:'המשך',need:'בחר/י איך לפנות אליך'};},
+  welcome:function(){return {label:'מתחילים',go:function(){show('list');}};},
+  list:function(){
+    var nx=nextStep();
+    if(!nx)return {label:'לסיום',go:function(){show('done',{noHist:true});}};
+    return {label:(S.done.length?'להמשיך: ':'להתחיל: ')+nx.name,go:function(){show(nx.id);}};
+  },
+  f101:function(){
+    if($('formStep').classList.contains('hidden'))return {label:'להצגת טופס 101 לחתימה',need:'כדי להמשיך: לצלם את תעודת הזהות והספח'};
+    return {label:'להצגת טופס 101 לחתימה',go:function(){if(validate101()){fill101();show('f101doc');}}};
+  },
+  f101doc:function(){
+    var miss=[];if(!S.sigs.f101)miss.push('לחתום');if(!S.cons.f101)miss.push('לאשר שהפרטים נכונים');
+    return miss.length?{label:'אישור טופס 101',need:'כדי להמשיך: '+miss.join(' ו')}:{label:'אישור טופס 101',go:function(){complete('f101');}};
+  },
+  contract:function(){
+    var miss=[];if(!S.read.contract)miss.push('לגלול עד סוף המסמך');else if(!S.cons.contract)miss.push('לאשר שקראת');if(!S.sigs.contract)miss.push('לחתום');
+    return miss.length?{label:'אישור והמשך',need:'כדי להמשיך: '+miss.join(' ו')}:{label:'אישור והמשך',go:function(){complete('contract');}};
+  },
+  s14:function(){
+    if(!S.read.s14)return {label:'אישור והמשך',need:'כדי להמשיך: לגלול עד סוף המסמך'};
+    if(!S.cons.s14)return {label:'אישור והמשך',need:'כדי להמשיך: לאשר שקראת'};
+    return {label:'אישור והמשך',go:function(){complete('s14');}};
+  },
+  policy:function(){return S.cons.policy?{label:'אישור והמשך',go:function(){complete('policy');}}:{label:'אישור והמשך',need:'כדי להמשיך: לאשר שקראת'};},
+  equip:function(){
+    var left=EQ.filter(function(e){return !S.eq[e.id]||!S.eq[e.id].s;}).length;
+    var bad=EQ.filter(function(e){var x=S.eq[e.id];return x&&x.s==='bad'&&!(x.txt||'').trim();}).length;
+    if(left)return {label:'אישור והמשך',need:'כדי להמשיך: לסמן '+(left===1?'עוד פריט אחד':'עוד '+left+' פריטים')};
+    if(bad)return {label:'אישור והמשך',need:'כדי להמשיך: לתאר את התקלה'};
+    return {label:'אישור והמשך',go:function(){complete('equip');}};
+  },
+  pension:function(){return penFoot();},
+  done:function(){return {label:'לסיכום הקליטה',go:function(){show('list',{noHist:true});}};}
+};
+function refreshFoot(){
+  var f=(FOOT[S.scr]||function(){return null;})();
+  var foot=$('foot');
+  if(!f||f.hide){foot.classList.add('hidden');return;}
+  foot.classList.remove('hidden');
+  $('need').textContent=f.need||'';
+  var c=$('cta');c.textContent=f.label;c.classList.toggle('off',!!f.need);
+  c.setAttribute('aria-disabled',f.need?'true':'false');
+  c.onclick=function(){if(f.need){toast(f.need);return;}f.go();};
+}
+
+/* ── פנייה ── */
+document.querySelectorAll('#scr-gender .opt').forEach(function(b){
+  b.onclick=function(){setGender(b.getAttribute('data-g'));refreshFoot();save();};
+});
+function setGender(g){
+  S.g=g;
+  document.querySelectorAll('#scr-gender .opt').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-g')===g?'true':'false');});
+  var w=g==='m'?'ברוך הבא':'ברוכה הבאה';
+  $('welcomeTitle').textContent='היי שחר, '+w+' לסינאל! 👋';
+  $('doneTitle').innerHTML='שחר, סיימת! 🎉<br>'+w+' לסינאל';
+  $('f-gender').value=g==='m'?'זכר':'נקבה';
+}
+
+/* ── רשימה ── */
+function nextStep(){for(var i=0;i<STEPS.length;i++)if(S.done.indexOf(STEPS[i].id)<0)return STEPS[i];return null;}
+function renderList(){
+  var nx=nextStep(),left=0;
+  $('steps').innerHTML=STEPS.map(function(s){
+    var d=S.done.indexOf(s.id)>=0;if(!d)left+=s.min;
+    var tag=d?'<span class="chip">'+ic('check',14)+' הושלם</span>'
+      :(nx&&nx.id===s.id?'<span class="chip act">הבא</span>':'<span class="chip">'+ic('clock',14)+' '+s.min+' דק\'</span>');
+    return '<button type="button" class="st'+(nx&&nx.id===s.id?' next':'')+'" data-s="'+s.id+'"><span class="st-ic">'+ic(s.icon,22)+'</span>'
+      +'<span class="st-m"><span class="st-n" style="display:block">'+s.name+'</span><span class="st-d">'+s.desc+'</span></span><span class="st-t">'+tag+'</span></button>';
+  }).join('');
+  document.querySelectorAll('#steps .st').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-s'));};});
+  $('lDone').textContent=S.done.length;
+  $('lBar').style.width=(S.done.length/STEPS.length*100)+'%';
+  $('lLeft').textContent=left?'כ-'+left+' דקות נותרו':'הכל הושלם';
+}
+
+/* ── טופס 101 ── */
+$('shotId').onclick=function(){$('idStep').classList.add('hidden');$('spStep').classList.remove('hidden');toast('תעודת הזהות צולמה');};
+$('shotSp').onclick=function(){$('spStep').classList.add('hidden');$('formStep').classList.remove('hidden');S.ocr=true;refreshFoot();toast('הפרטים מולאו מהצילום');};
+$('f-kupah').onchange=function(){$('kupahNameF').classList.toggle('hidden',this.value!=='yes');clearErr('f-kupah');};
+$('f-kupah-name').onchange=function(){clearErr('f-kupah-name');};
+$('f-kibbutz').onchange=function(){$('kibbutzNameF').classList.toggle('hidden',this.value!=='yes');};
+$('f-marital').onchange=function(){$('spouseCard').classList.toggle('hidden',this.value!=='נשוי/ה');};
+function toggleOpt(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');}
+document.querySelectorAll('#incOpts .opt').forEach(function(b){b.onclick=function(){toggleOpt(b);};});
+document.querySelectorAll('#benOpts .opt').forEach(function(b){b.onclick=function(){toggleOpt(b);$('benUpl').classList.toggle('hidden',!document.querySelector('#benOpts .opt[aria-pressed="true"]'));};});
+document.addEventListener('click',function(e){
+  var u=e.target.closest('.upl');if(!u)return;
+  if(u.classList.contains('done'))return;
+  u.classList.add('done');u.innerHTML=ic('file-text')+' <bdi dir="ltr">'+esc(u.getAttribute('data-name'))+'.pdf</bdi><span class="x">הועלה</span>';
+});
+var BR={'12':[['600','תל אביב · הבימה'],['501','ירושלים · כיכר ספרא'],['210','חיפה · מרכז'],['320','ראשון לציון']],'10':[['800','תל אביב · רוטשילד'],['600','ירושלים · יפו'],['400','חיפה · נווה שאנן'],['150','פתח תקווה']],'17':[['100','תל אביב · הרצל'],['200','ירושלים · שמאי'],['300','חיפה · הנמל'],['400','רמת גן']],'11':[['50','תל אביב · דיזנגוף'],['60','ירושלים · בן יהודה'],['70','חיפה · הנסיון'],['80','באר שבע']],'20':[['400','תל אביב · אבן גבירול'],['500','ירושלים · בית הדפוס'],['600','חיפה · חורב'],['700','נתניה']]};
+$('bank').onchange=function(){
+  var b=this.value;$('branch').innerHTML='<option value="">'+(b?'בחר/י סניף':'בחר/י קודם בנק')+'</option>'+(BR[b]||[]).map(function(x){return '<option value="'+x[0]+'">'+x[0]+' · '+x[1]+'</option>';}).join('');
+  clearErr('bank');
+};
+$('branch').onchange=function(){clearErr('branch');};
+$('acct').oninput=function(){this.value=this.value.replace(/\D/g,'');clearErr('acct');};
+$('f-id').oninput=function(){this.value=this.value.replace(/\D/g,'').slice(0,9);};
+var KIDS=[{n:'נועם כהן',id:'',d:'01/01/2015'},{n:'יעל כהן',id:'',d:'03/05/2018'}];
+function renderKids(){
+  $('kids').innerHTML=KIDS.map(function(k,i){
+    return '<div class="kid"><div class="kid-h"><span>ילד/ה '+(i+1)+'</span><button type="button" class="btn-soft" data-rm="'+i+'" aria-label="הסרת ילד/ה '+(i+1)+'">'+ic('x',16)+' הסרה</button></div>'
+      +'<div class="grid g2"><div class="fl"><label>שם מלא</label><input class="in" data-k="'+i+'" data-f="n" value="'+esc(k.n)+'"></div>'
+      +'<div class="fl"><label>מספר זהות</label><input class="in" data-k="'+i+'" data-f="id" inputmode="numeric" value="'+esc(k.id)+'"></div>'
+      +'<div class="fl"><label>תאריך לידה</label><input class="in" data-k="'+i+'" data-f="d" inputmode="numeric" placeholder="DD/MM/YYYY" value="'+esc(k.d)+'"></div></div></div>';
+  }).join('');
+  document.querySelectorAll('#kids [data-k]').forEach(function(inp){inp.oninput=function(){KIDS[+inp.getAttribute('data-k')][inp.getAttribute('data-f')]=inp.value;};});
+  document.querySelectorAll('#kids [data-rm]').forEach(function(b){b.onclick=function(){KIDS.splice(+b.getAttribute('data-rm'),1);renderKids();};});
+}
+$('addKid').onclick=function(){KIDS.push({n:'',id:'',d:''});renderKids();};
+function setErr(id,m){var e=$('err-'+id);if(e)e.innerHTML=ic('triangle-alert',16)+' '+esc(m);$(id).classList.add('bad');}
+function clearErr(id){var e=$('err-'+id);if(e)e.innerHTML='';var f=$(id);if(f)f.classList.remove('bad');if(S.scr==='f101'&&!document.querySelector('#scr-f101 .in.bad'))refreshFoot();}
+function validate101(){
+  var bad=[];
+  ['f-kupah','f-kupah-name','bank','branch','acct','f-email'].forEach(clearErr);
+  if(!$('f-kupah').value){setErr('f-kupah','צריך לבחור');bad.push('f-kupah');}
+  else if($('f-kupah').value==='yes'&&!$('f-kupah-name').value){setErr('f-kupah-name','צריך לבחור קופה');bad.push('f-kupah-name');}
+  var em=$('f-email').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){setErr('f-email','כתובת דוא"ל לא תקינה');bad.push('f-email');}
+  if(!$('bank').value){setErr('bank','צריך לבחור בנק');bad.push('bank');}
+  if(!$('branch').value){setErr('branch','צריך לבחור סניף');bad.push('branch');}
+  if(!$('acct').value){setErr('acct','צריך למלא מספר חשבון');bad.push('acct');}
+  if(bad.length){var m=$('main'),el=$(bad[0]);m.scrollTop+=el.getBoundingClientRect().top-m.getBoundingClientRect().top-m.clientHeight/3;el.focus({preventScroll:true});$('need').textContent='חסרים '+bad.length+' פרטים. הם מסומנים בטופס.';return false;}
+  return true;
+}
+function fill101(){
+  function val(id,def){var el=$(id);return el&&el.value&&el.value.trim()?el.value.trim():def;}
+  function txt(id,v){var el=$(id);if(el)el.textContent=v;}
+  txt('p101-name',val('f-name','—'));txt('p101-id',val('f-id','—'));txt('p101-dob',val('f-dob','—'));
+  txt('p101-gender',val('f-gender','—'));txt('p101-addr',val('f-addr','—'));txt('p101-email',val('f-email','—'));
+  var ms={'נשוי/ה':'p101-ms-married','רווק/ה':'p101-ms-single','גרוש/ה':'p101-ms-divorced','אלמן/ה':'p101-ms-widow'};
+  Object.keys(ms).forEach(function(k){var el=$(ms[k]);if(el)el.classList.toggle('on',k===$('f-marital').value);});
+  var ky=$('f-kupah').value==='yes';
+  $('p101-kupah-yes').classList.toggle('on',ky);$('p101-kupah-no').classList.toggle('on',!ky);
+  txt('p101-kupah-name',ky&&$('f-kupah-name').value?'· '+$('f-kupah-name').value:'');
+  var kb=$('f-kibbutz').value==='yes';
+  $('p101-kibbutz-yes').classList.toggle('on',kb);$('p101-kibbutz-no').classList.toggle('on',!kb);
+  txt('p101-kibbutz-name',kb&&$('f-kibbutz-name').value?'· '+$('f-kibbutz-name').value:'');
+  var kids=KIDS.filter(function(k){return k.n||k.id||k.d;});
+  $('p101-children-table').innerHTML=kids.length?'<table class="f101-childtable"><tr><th>שם</th><th>מספר זהות</th><th>תאריך לידה</th></tr>'
+    +kids.map(function(k){return '<tr><td>'+esc(k.n||'—')+'</td><td>'+esc(k.id||'—')+'</td><td>'+esc(k.d||'—')+'</td></tr>';}).join('')+'</table>'
+    :'<div class="f101-empty">לא דווח על ילדים עד גיל 19</div>';
+  var inc=[].map.call(document.querySelectorAll('#incOpts .opt[aria-pressed="true"]'),function(b){return b.textContent.trim();});
+  $('p101-other-income').innerHTML=inc.length?inc.map(function(s){return '<span class="f101-chk on">'+esc(s)+'</span>';}).join(''):'<span class="f101-chk on">אין לי הכנסות אחרות, כולל מלגות</span>';
+  var ben=[].map.call(document.querySelectorAll('#benOpts .opt[aria-pressed="true"]'),function(b){return b.textContent.trim();});
+  $('p101-benefits').innerHTML=ben.length?ben.map(function(s){return '<span class="f101-chk on">'+esc(s)+'</span>';}).join(''):'<span class="f101-chk on">לא סומנו הקלות מס</span>';
+  var en=val('d-emp-name',''),ei=val('d-emp-income','');
+  $('p101-extra-emp-row').style.display=(en||ei)?'flex':'none';
+  txt('p101-extra-emp',(en||'—')+(ei?' · הכנסה '+ei+' ₪':''));
+  var sn=val('f-spouse-name',''),si=val('f-spouse-id','');
+  var married=$('f-marital').value==='נשוי/ה';
+  $('p101-spouse-section').style.display=(married&&(sn||si))?'block':'none';
+  txt('p101-spouse',(sn||'—')+(si?' · ת"ז '+si:''));
+  txt('p101-date',ddmmyyyy(new Date()));txt('p101-taxyear',String(new Date().getFullYear()));
+}
+$('enlarge').onclick=function(){
+  var c=$('form101-doc').cloneNode(true);c.removeAttribute('id');c.classList.add('f101-large');
+  c.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});
+  $('fsBody').innerHTML='';$('fsBody').appendChild(c);$('fs101').classList.add('on');
+};
+$('fsClose').onclick=function(){$('fs101').classList.remove('on');};
+
+/* ── קראתי והבנתי ── */
+function setCons(id,on){
+  S.cons[id]=on;var el=$('cons-'+id);
+  el.classList.toggle('on',on);el.setAttribute('aria-checked',on?'true':'false');
+}
+['f101','contract','s14','policy'].forEach(function(id){
+  var el=$('cons-'+id);
+  function tog(){if(el.classList.contains('locked')){toast('קודם גלול/י עד סוף המסמך');return;}setCons(id,!S.cons[id]);refreshFoot();save();}
+  el.onclick=tog;el.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();tog();}};
+});
+
+/* ── מסמך לקריאה: גלילה עד הסוף ── */
+function markRead(id){
+  S.read[id]=true;var box=$('doc-'+id);box.classList.add('read');
+  box.querySelector('.dind').innerHTML=ic('check')+'<span>הגעת לסוף המסמך</span>';
+  var c=$('cons-'+id);c.classList.remove('locked');c.setAttribute('aria-disabled','false');
+  refreshFoot();save();
+}
+['contract','s14'].forEach(function(id){
+  var t=$('doc-'+id).querySelector('.dtxt');
+  function chk(){if(S.read[id]||!t.clientHeight)return;if(t.scrollHeight-t.scrollTop-t.clientHeight<8)markRead(id);}
+  t.addEventListener('scroll',chk);
+  /* מסמך שנכנס כולו בתיבה בלי גלילה נחשב כנקרא */
+  new ResizeObserver(chk).observe(t);
+});
+
+/* ── שאלת הבנה ── */
+document.querySelectorAll('#quiz .opt').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('#quiz .opt').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    var ok=b.getAttribute('data-a')==='r';S.quiz=ok;
+    $('quizFb').innerHTML=ok?'<div class="note" style="margin:0">'+ic('check')+'<span><b>נכון.</b> הערות חוזרות על המראה הן הטרדה, גם כשהן נשמעות כמו מחמאה. כדאי לדווח לממונה.</span></div>'
+      :'<div class="note act" style="margin:0">'+ic('info')+'<span><b>לא בדיוק.</b> הערות חוזרות על המראה הן הטרדה, גם כשהן נשמעות כמו מחמאה. כדאי לדווח לממונה.</span></div>';
+  };
+});
+
+/* ── ציוד ── */
+var EQ=[{id:'laptop',n:'מחשב נייד',i:'laptop'},{id:'phone',n:'טלפון נייד',i:'smartphone'},{id:'badge',n:'תג כניסה למשרד',i:'id-card'},{id:'access',n:'גישה למערכות',i:'monitor'}];
+function renderEq(){
+  $('eqList').innerHTML=EQ.map(function(e){
+    var x=S.eq[e.id]||{};
+    return '<div class="eq"><div class="eq-h"><span class="st-ic" style="width:40px;height:40px">'+ic(e.i,20)+'</span>'+e.n+'</div>'
+      +'<div class="opts row" role="group" aria-label="'+e.n+'"><button type="button" class="opt" data-e="'+e.id+'" data-v="ok" aria-pressed="'+(x.s==='ok')+'">'+ic('check')+' קיבלתי</button>'
+      +'<button type="button" class="opt" data-e="'+e.id+'" data-v="bad" aria-pressed="'+(x.s==='bad')+'">'+ic('wrench')+' יש תקלה</button></div>'
+      +(x.s==='bad'?'<div class="fl" style="margin-top:12px"><label for="eqt-'+e.id+'">מה התקלה?</label><textarea class="in" id="eqt-'+e.id+'" data-t="'+e.id+'" rows="2" placeholder="למשל: המטען לא עובד">'+esc(x.txt||'')+'</textarea></div>'
+        +'<button type="button" class="upl" data-name="תמונת התקלה" style="margin-top:10px">'+ic('camera')+' צילום התקלה<span class="x">לא חובה</span></button>':'')
+      +'</div>';
+  }).join('');
+  document.querySelectorAll('#eqList [data-v]').forEach(function(b){b.onclick=function(){var id=b.getAttribute('data-e');S.eq[id]=S.eq[id]||{};S.eq[id].s=b.getAttribute('data-v');renderEq();refreshFoot();save();
+    if(S.eq[id].s==='bad'){var t=$('eqt-'+id);if(t)t.focus({preventScroll:true});}};});
+  document.querySelectorAll('#eqList [data-t]').forEach(function(t){t.oninput=function(){S.eq[t.getAttribute('data-t')].txt=t.value;refreshFoot();save();};});
+}
+
+/* ── פנסיה: שאלון קופה (AD-636), תצוגת העובד ── */
+var P={label:'פנסיה',the:'קרן הפנסיה',active:'קרן פנסיה פעילה',pick:'קרן',payslip:'"קרן פנסיה"',demoFund:'הראל פנסיה',
+  q:'יש לך כיום קרן פנסיה פעילה?',doc:'טופס קוביות',kDays:14,uDays:30,def:'מנורה מבטחים פנסיה',
+  mgr:{name:'שירן לוי',co:'סוכנות ההסדר',phone:'03-0000000',email:'pension@example.co.il',sla:3,
+    resp:'מנהל ההסדר ייצור איתך קשר, יתאים לך קרן ומסלול, ויעביר את טופס הקוביות ישירות לחברה ולמחלקת השכר. אין צורך להעלות דבר.'},
+  rates:[['הפקדת עובד','6%'],['הפקדת מעסיק','6.5%'],['פיצויים','8.33%']]};
+function pgo(v){S.pen.ph.push(S.pen.view);S.pen.view=v;renderPen();refreshFoot();save();$('main').scrollTop=0;}
+function penAnswer(x){var a=S.pen;a.has=x;a.viaUnsure=false;if(x==='yes')pgo('cont');else if(x==='no'){a.choice='manager';pgo('manager');}else pgo('unsure');}
+function penChoose(c,u){var a=S.pen;a.choice=c;if(u)a.viaUnsure=true;pgo({continue:'upload',manager:'manager',self:'self',default:'def'}[c]);}
+function phoneBad(){var d=String(S.pen.agentPhone||'').replace(/\D/g,'');return !!String(S.pen.agentPhone||'').trim()&&(d.length<9||d.length>10);}
+function ynb(k,l){return '<button type="button" class="opt" aria-pressed="'+(S.pen.has===k)+'" onclick="penAnswer(\''+k+'\')">'+esc(l)+'</button>';}
+function penDecision(){
+  var a=S.pen;
+  if(a.choice==='continue')return a.file?'המשך עם הקרן הקיימת · '+P.doc+' הועלה':'המשך עם הקרן הקיימת · '+P.doc+' עד '+addDays(P.kDays);
+  if(a.choice==='manager')return 'בחירת קרן דרך מנהל ההסדר';
+  if(a.choice==='self')return 'בבדיקה שלי · תשובה עד '+addDays(P.uDays);
+  if(a.choice==='default')return 'קופת ברירת המחדל של הארגון';
+  return '—';
+}
+function penStatus(){
+  var a=S.pen;
+  if(a.choice==='continue'&&a.file)return ['ממתין לאימות',''];
+  if(a.choice==='default')return ['הושלם',''];
+  if(a.choice==='continue')return ['ממתין ל'+P.doc,'act'];
+  if(a.choice==='manager')return ['ממתין למנהל ההסדר',''];
+  return ['ממתין לתשובה','act'];
+}
+function renderPen(){
+  var a=S.pen,V=a.view,h='';
+  if(V==='q'){
+    h+='<div class="sec-h" style="margin-top:4px">'+esc(P.q)+'</div><div class="opts" style="margin-top:12px">'+ynb('yes','כן, יש לי')+ynb('no','לא, אין לי')+ynb('unsure','לא יודע/ת')+'</div>';
+  } else if(V==='cont'){
+    h+='<div class="sec-h" style="margin-top:4px">להמשיך עם '+P.the+' הקיימת?</div><p class="sec-p">אפשר להמשיך עם הקרן שכבר יש לך, או לקבל הצעה מותאמת דרך מנהל ההסדר של הארגון.</p>'
+      +'<div class="opts" style="margin-top:12px"><button type="button" class="opt" aria-pressed="'+(a.choice==='continue')+'" onclick="penChoose(\'continue\')">כן, להמשיך עם הקיימת</button>'
+      +'<button type="button" class="opt" aria-pressed="'+(a.choice==='manager')+'" onclick="penChoose(\'manager\')">לא, אשמח להצעה ממנהל ההסדר</button></div>';
+  } else if(V==='upload'){
+    h+='<div class="sec-h" style="margin-top:4px">העלאת '+P.doc+'</div><p class="sec-p">את '+P.doc+' מקבלים מהסוכן או מחברת הביטוח שלך. בעזרתו נפקיד ישירות לקרן הקיימת, בלי לפתוח חשבון חדש.</p>';
+    if(a.file){
+      h+='<div class="upl done">'+ic('file-text')+' <bdi dir="ltr">'+esc(a.file)+'</bdi><span class="x"><button type="button" class="txtlink" style="min-height:0" onclick="S.pen.file=null;renderPen();refreshFoot();">החלפה</button></span></div>'
+        +'<div class="card"><p class="lead" style="margin-bottom:8px"><span class="src">'+ic('scan-line',14)+' זוהה מהטופס</span> · אפשר לתקן</p><div class="grid g2">'
+        +'<div class="fl"><label for="pFund">שם הקרן</label><input class="in" id="pFund" value="'+esc(a.fund)+'" oninput="S.pen.fund=this.value"></div>'
+        +'<div class="fl"><label for="pPol">מספר חשבון</label><input class="in" id="pPol" value="'+esc(a.policy)+'" oninput="S.pen.policy=this.value"></div></div></div>';
+    } else {
+      h+='<button type="button" class="upl" style="margin-top:8px" onclick="S.pen.file=\''+P.doc+'.pdf\';S.pen.later=false;S.pen.fund=P.demoFund;S.pen.policy=\'7712-4821\';renderPen();refreshFoot();save();">'+ic('camera')+' צילום או העלאת קובץ<span class="x">PDF או תמונה, עד 10MB</span></button>'
+        +'<div class="consent'+(a.later?' on':'')+'" role="checkbox" aria-checked="'+a.later+'" tabindex="0" onclick="S.pen.later=!S.pen.later;renderPen();refreshFoot();save();"><span class="box">'+ic('check')+'</span><span>עדיין אין לי את הטופס. אעלה אותו עד <b>'+addDays(P.kDays)+'</b>, ותישלח אליי תזכורת.</span></div>';
+    }
+    h+='<div class="sec-h" style="font-size:15px">פרטי הסוכן <span style="font-weight:400;color:var(--ink2);font-size:13px">(לא חובה)</span></div><div class="grid g2">'
+      +'<div class="fl"><label for="pAg">שם הסוכן</label><input class="in" id="pAg" value="'+esc(a.agentName)+'" oninput="S.pen.agentName=this.value"></div>'
+      +'<div class="fl"><label for="pAgP">טלפון</label><input class="in'+(phoneBad()?' bad':'')+'" id="pAgP" inputmode="tel" placeholder="9 או 10 ספרות" value="'+esc(a.agentPhone)+'" onchange="S.pen.agentPhone=this.value;renderPen();refreshFoot();">'
+      +(phoneBad()?'<div class="err">'+ic('triangle-alert',16)+' מספר טלפון של 9 או 10 ספרות</div>':'')+'</div></div>'
+      +'<button type="button" class="txtlink" style="margin-top:8px" onclick="penChoose(\'manager\')">אין לי סוכן. מנהל ההסדר יטפל בזה בשבילי</button>';
+  } else if(V==='manager'){
+    var sub=a.viaUnsure?'מנהל ההסדר יבדוק אם יש לך '+P.active+', ויתאים לך קרן ומסלול.'
+      :a.has==='yes'?'מנהל ההסדר יבחן איתך את הקרן הקיימת ויציע חלופה מתאימה.'
+      :'אין לך '+P.active+', ולכן מומלץ לבחור קרן דרך מנהל ההסדר של הארגון.';
+    h+='<div class="sec-h" style="margin-top:4px">מנהל ההסדר ילווה אותך</div><p class="sec-p">'+esc(sub)+'</p>'
+      +'<div class="mgr"><div class="mgr-top"><span class="mgr-n">'+esc(P.mgr.name)+'</span><span class="chip">מומלץ</span></div>'
+      +'<div class="mgr-c">'+esc(P.mgr.co)+' · מנהל ההסדר של הארגון</div><div class="mgr-ct">'
+      +'<a href="tel:'+P.mgr.phone+'">'+ic('phone',16)+' '+P.mgr.phone+'</a><a href="mailto:'+P.mgr.email+'" dir="ltr">'+ic('mail',16)+' '+P.mgr.email+'</a></div></div>'
+      +'<div class="note">'+ic('info')+'<span>'+esc(P.mgr.resp)+' <b>יצירת קשר תוך '+P.mgr.sla+' ימי עסקים.</b></span></div>'
+      +'<div class="consent'+(a.mgrConsent?' on':'')+'" role="checkbox" aria-checked="'+a.mgrConsent+'" tabindex="0" onclick="S.pen.mgrConsent=!S.pen.mgrConsent;renderPen();refreshFoot();save();"><span class="box">'+ic('check')+'</span><span>אני מאשר/ת להעביר את פרטי ההתקשרות שלי למנהל ההסדר, כדי שייצור איתי קשר.</span></div>'
+      +'<button type="button" class="txtlink" onclick="penChoose(\'continue\')">יש לי סוכן משלי. אעלה '+P.doc+'</button>';
+  } else if(V==='unsure'){
+    h+='<div class="sec-h" style="margin-top:4px">לא בטוח/ה? אפשר כך</div><p class="sec-p">בחר/י את הדרך הנוחה לך.</p>'
+      +'<button type="button" class="opt-card" onclick="penChoose(\'manager\',true)"><span class="t">'+ic('users')+' מנהל ההסדר יבדוק בשבילי <span class="chip" style="margin-right:auto">מומלץ</span></span><span class="d">בודק עבורך אם יש לך '+P.active+', ומעביר את '+P.doc+' לחברה.</span></button>'
+      +'<button type="button" class="opt-card" onclick="penChoose(\'self\')"><span class="t">'+ic('search')+' אבדוק בעצמי ואחזור עם תשובה</span><span class="d">נשמור את מה שמילאת ונזכיר לך לחזור.</span></button>'
+      +'<button type="button" class="opt-card" onclick="penChoose(\'default\')"><span class="t">'+ic('building-2')+' להצטרף לקופת ברירת המחדל</span><span class="d">'+P.def+', הקופה שהארגון בחר. אפשר לעבור לקרן אחרת בהמשך.</span></button>'
+      +'<div class="note act">'+ic('triangle-alert')+'<span>אם לא תתקבל החלטה עד '+addDays(P.uDays)+', מנהל ההסדר ייצור קשר להשלמת הבחירה.</span></div>';
+  } else if(V==='self'){
+    h+='<div class="sec-h" style="margin-top:4px">איך בודקים אם יש לי קרן פנסיה?</div><div class="tips">'
+      +'<div class="tip"><i>1</i><span>בתלוש השכר האחרון ממעסיק קודם: מחפשים שורת ניכוי של '+P.payslip+'.</span></div>'
+      +'<div class="tip"><i>2</i><span>באתר "הר הכסף" של משרד האוצר: מאתרים את כל החשבונות הפנסיוניים על שמך.</span></div>'
+      +'<div class="tip"><i>3</i><span>בדוח השנתי שנשלח אליך מחברת הביטוח או מהקרן.</span></div></div>'
+      +'<div class="sec-h" style="font-size:15px">כבר בדקת?</div><div class="opts row"><button type="button" class="opt" onclick="penAnswer(\'yes\')">יש לי</button><button type="button" class="opt" onclick="penAnswer(\'no\')">אין לי</button></div>';
+  } else if(V==='def'){
+    h+='<div class="sec-h" style="margin-top:4px">קופת ברירת המחדל של הארגון</div><p class="sec-p">ההפרשות יועברו לקופה שהארגון בחר. אפשר לעבור לקרן אחרת בהמשך.</p>'
+      +'<div class="card"><h2>'+P.def+'</h2><div class="rows">'+P.rates.map(function(r){return '<div class="rw"><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></div>';}).join('')+'</div></div>';
+  } else if(V==='sum'){
+    var s=penStatus();
+    h+='<div class="sec-h" style="margin-top:4px">סיכום</div>'
+      +'<div class="sum"><div class="sum-h">'+ic('shield')+' פנסיה <span class="chip'+(s[1]?' act':'')+'">'+s[0]+'</span></div><div class="rows">'
+      +'<div class="rw"><span class="k">החלטה</span><span class="v">'+esc(penDecision())+'</span></div>'
+      +'<div class="rw"><span class="k">קרן</span><span class="v">'+esc(a.choice==='continue'&&a.fund?a.fund:a.choice==='default'?P.def:'ייקבע')+'</span></div></div></div>'
+      +'<div class="note">'+ic('info')+'<span>מחלקת השכר תעדכן אותך מתי תתחיל ההפרשה.</span></div>'
+      +'<div class="consent'+(a.cons?' on':'')+'" role="checkbox" aria-checked="'+a.cons+'" tabindex="0" onclick="S.pen.cons=!S.pen.cons;renderPen();refreshFoot();save();"><span class="box">'+ic('check')+'</span><span>קראתי והבנתי</span></div>';
+  }
+  $('penArea').innerHTML=h;
+  document.querySelectorAll('#penArea .consent').forEach(function(c){c.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();c.click();}};});
+}
+function penFoot(){
+  var a=S.pen,V=a.view;
+  if(V==='q'||V==='cont'||V==='unsure'||V==='self')return {hide:true};
+  if(V==='upload'){
+    if(!a.file&&!a.later)return {label:'המשך',need:'כדי להמשיך: להעלות את '+P.doc+' או לסמן שתעלה/י בהמשך'};
+    if(phoneBad())return {label:'המשך',need:'כדי להמשיך: לתקן את מספר הטלפון'};
+    return {label:'המשך',go:function(){pgo('sum');}};
+  }
+  if(V==='manager')return a.mgrConsent?{label:'המשך',go:function(){pgo('sum');}}:{label:'המשך',need:'כדי להמשיך: לאשר את העברת הפרטים'};
+  if(V==='def')return {label:'אישור והמשך',go:function(){pgo('sum');}};
+  if(V==='sum')return a.cons?{label:'אישור והמשך',go:function(){complete('pension');}}:{label:'אישור והמשך',need:'כדי להמשיך: לאשר שקראת'};
+  return {hide:true};
+}
+/* "אבדוק בעצמי" מסתיים בכפתור משלו */
+FOOT.pension=function(){
+  if(S.pen&&S.pen.view==='self')return {label:'אחזור עם תשובה עד '+addDays(P.uDays),go:function(){pgo('sum');}};
+  return penFoot();
+};
+
+/* ── חתימה ── */
+var sigFor=null,pad=$('pad'),ctx,drawing=false,dirty=false;
+function openSig(k){
+  sigFor=k;$('sLabel').textContent=k==='f101'?'חתימה על טופס 101':'חתימה על חוזה ההעסקה';
+  $('scrim').classList.add('on');$('sheet').classList.add('on');
+  setTimeout(function(){
+    var r=pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    pad.width=r.width*dpr;pad.height=r.height*dpr;ctx=pad.getContext('2d');ctx.scale(dpr,dpr);
+    ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#27314A';dirty=false;$('padOk').classList.add('off');
+  },260);
+}
+function closeSig(){$('scrim').classList.remove('on');$('sheet').classList.remove('on');}
+function pos(e){var r=pad.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+pad.addEventListener('pointerdown',function(e){if(!ctx)return;drawing=true;pad.setPointerCapture(e.pointerId);var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+pad.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();if(!dirty){dirty=true;$('padOk').classList.remove('off');}});
+pad.addEventListener('pointerup',function(){drawing=false;});
+$('padClear').onclick=function(){if(ctx){ctx.clearRect(0,0,pad.width,pad.height);dirty=false;$('padOk').classList.add('off');}};
+$('padClose').onclick=closeSig;$('scrim').onclick=closeSig;
+$('padOk').onclick=function(){
+  if(!dirty){toast('צריך לחתום בתוך המסגרת');return;}
+  var url=pad.toDataURL('image/png');S.sigs[sigFor]=url;setSigBox(sigFor,url);closeSig();refreshFoot();
+};
+function setSigBox(k,url){
+  var b=$('sigbox-'+k);b.classList.add('done');b.innerHTML='<img src="'+url+'" alt="החתימה שלך"><span>לחצ/י לחתימה מחדש</span>';
+  if(k==='f101'){var i=$('sig-img-101');i.src=url;i.style.display='block';$('sig-doc-ph-101').style.display='none';}
+}
+document.querySelectorAll('.sigbox').forEach(function(b){b.onclick=function(){openSig(b.getAttribute('data-sig'));};});
+
+/* ── קונפטי: רק בצבעי הפלטה, ולא למי שביקש פחות תנועה ── */
+function confetti(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=$('confetti'),dev=$('dev'),dpr=window.devicePixelRatio||1,W=dev.clientWidth,H=dev.clientHeight;
+  c.width=W*dpr;c.height=H*dpr;var x=c.getContext('2d');x.scale(dpr,dpr);
+  var COLS=['#27314A','#EA5B1B','#C94F19','#5E3729','#D3DAE5','#FFF1E8'];
+  var ps=[];for(var i=0;i<140;i++)ps.push({x:W/2+(Math.random()-.5)*W*.4,y:H*.28,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,
+    w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:COLS[i%COLS.length]});
+  var t0=performance.now();
+  (function f(t){
+    var k=(t-t0)/2600;x.clearRect(0,0,W,H);
+    ps.forEach(function(p){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+    if(k<1)requestAnimationFrame(f);else x.clearRect(0,0,W,H);
+  })(t0);
+}
+
+/* ── תצוגה: נייד / מחשב ── */
+$('vPhone').onclick=function(){$('dev').classList.remove('desk');this.setAttribute('aria-pressed','true');$('vDesk').setAttribute('aria-pressed','false');};
+$('vDesk').onclick=function(){$('dev').classList.add('desk');this.setAttribute('aria-pressed','true');$('vPhone').setAttribute('aria-pressed','false');};
+
+/* ── שחזור התקדמות ── */
+function restore(x){
+  S.g=x.g;S.done=x.done||[];S.cons={};S.read={};S.eq=x.eq||{};S.pen=x.pen||null;
+  if(S.g)setGender(S.g);
+  if(x.ocr){S.ocr=true;$('idStep').classList.add('hidden');$('spStep').classList.add('hidden');$('formStep').classList.remove('hidden');}
+  ['contract','s14'].forEach(function(id){if(x.read&&x.read[id])markRead(id);});
+  Object.keys(x.cons||{}).forEach(function(k){if(k!=='f101'&&k!=='contract'&&x.cons[k])setCons(k,true);});
+}
+var NAMES={gender:'פנייה',welcome:'פתיחה',list:'רשימת השלבים',f101:'טופס 101',f101doc:'טופס 101',contract:'חוזה העסקה',s14:'סעיף 14',policy:'נהלי החברה',equip:'ציוד והרשאות',pension:'פנסיה',done:'סיום'};
+$('demoReset').onclick=function(){try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
+$('resumeNew').onclick=function(){try{localStorage.removeItem(KEY);}catch(e){}location.reload();};
+
+renderKids();
+var saved=load();
+if(saved&&saved.scr&&saved.scr!=='gender'){
+  restore(saved);
+  var target=saved.scr==='f101doc'?'f101':saved.scr;
+  $('resumeTxt').innerHTML='עצרת בשלב: <b>'+esc(NAMES[target]||'')+'</b>. מה שמילאת נשמר.';
+  $('resumeGo').onclick=function(){$('ovResume').classList.remove('on');show(target,{noHist:true});};
+  $('ovResume').classList.add('on');
+  show('gender',{noHist:true,noSave:true});
+} else show('gender',{noHist:true});
+</script>
+</body>
+</html>
