@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 
 /* ראש מסך אחיד: פס הלקוח, שורת שלב, שורת ניווט */
 .cust-strip{background:#27314A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;min-height:52px;flex:none}
-.cs-logo{display:inline-flex;align-items:center;gap:4px;height:32px;max-width:160px;padding:0 10px;background:#fff;border-radius:8px;color:#27314A;font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap}
+.cs-logo{display:inline-flex;align-items:center;gap:4px;height:32px;max-width:160px;padding:0 10px;background:#fff;border-radius:8px;color:#27314A;font-size:14px;font-weight:600;overflow:hidden;white-space:nowrap}
 .cs-logo b{font-weight:800;color:#0A7F86}
 .cs-hr{font-size:13px;opacity:.9}
 .sh-bar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--sep);flex:none}
@@ -56,10 +56,10 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .chip .lu{width:14px;height:14px}
 
 /* שורת מצב: מה חסר */
-.status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 0;padding:8px 8px 8px 12px;border-radius:12px;background:var(--act-bg);color:var(--act-ink);font-size:14px;font-weight:500;flex:none}
+.status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 16px 0;padding:6px 6px 6px 14px;border-radius:12px;background:var(--act-bg);color:var(--act-ink);font-size:14px;font-weight:500;flex:none}
 .status .t{display:flex;align-items:center;gap:8px}
 .status.done{background:var(--neutral);color:var(--ink)}
-.btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--btn-line);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--btn-line);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
 .status.done .btn2{display:none}
 
 /* כלי המסמך */
@@ -93,15 +93,16 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .burn .val.sig{background:transparent!important}
 
 /* תחתית: שורת הסבר, קראתי והבנתי, כפתור ראשי */
-.foot{padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
-.need{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--act-bg);color:var(--act-ink);font-size:14px;font-weight:500}
+.foot{padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:none;background:#fff;border-top:1px solid var(--sep);margin-top:10px}
+.need{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--act-bg);color:var(--act-ink);font-size:14px;font-weight:500}
 .need.ok{background:var(--neutral);color:var(--ink)}
-.consent{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;color:var(--ink);cursor:pointer;user-select:none}
-.consent .box{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--field-line);background:#fff;display:grid;place-items:center;flex:none;color:#fff}
+.consent{display:flex;gap:10px;align-items:center;min-height:52px;padding:0 14px;border:1.5px solid var(--btn-line);border-radius:16px;background:#fff;font-size:16px;color:var(--ink);cursor:pointer;user-select:none}
+.consent .box{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--field-line);background:#fff;display:grid;place-items:center;flex:none;color:#fff}
 .consent .box .lu{width:16px;height:16px;opacity:0}
+.consent.on{border-color:var(--ink)}
 .consent.on .box{background:var(--ink);border-color:var(--ink)}
 .consent.on .box .lu{opacity:1}
-.consent.locked{color:var(--muted);cursor:not-allowed}
+.consent.locked{color:var(--muted);cursor:not-allowed;border-color:var(--sep)}
 .consent.locked .box{border-color:var(--sep);background:var(--sep)}
 .cta{display:flex;align-items:center;justify-content:center;width:100%;height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(39,49,74,.22)}
 .cta.off{background:var(--sep);color:var(--muted);box-shadow:none;cursor:not-allowed}
@@ -145,7 +146,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .over.on{display:flex}
 .over .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
 .over .card{width:100%;max-width:360px;background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.badge{width:64px;height:64px;border-radius:50%;background:var(--neutral);color:var(--ink);display:grid;place-items:center}
+.badge{width:72px;height:72px;border-radius:50%;background:var(--neutral);color:var(--ink);display:grid;place-items:center}
 .badge .lu{width:30px;height:30px}
 .over h2{font-size:24px;font-weight:700;margin:6px 0 0}
 .over p{margin:0;color:var(--ink2);font-size:16px}
