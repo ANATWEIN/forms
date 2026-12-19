@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .cs-logo b{font-weight:800;color:#0A7F86}
 .cs-hr{font-size:13px;opacity:.9}
 .sh-bar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--sep);flex:none}
-.sh-back{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--btn-line);background:#fff;color:var(--ink);display:grid;place-items:center;flex:none;padding:0}
+.sh-back{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--btn-line);background:#fff;color:var(--ink);font-size:16px;line-height:1;flex:none;padding:0}
 .sh-step{font-size:13px;color:var(--ink2);white-space:nowrap}
 .sh-prog{flex:1;height:6px;border-radius:999px;background:var(--sep);overflow:hidden}
 .sh-prog b{display:block;height:100%;width:0;background:var(--ink);border-radius:999px;transition:width .3s}
@@ -188,7 +188,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
   <div class="device" id="dev">
     <div class="cust-strip" id="strip" title="הלוגו מהשדה הקיים של הארגון; צבע הפס מהגדרות התהליכים"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span><span class="cs-hr">משאבי אנוש</span></div>
     <div class="sh-bar">
-      <button class="sh-back" id="back" type="button" aria-label="חזרה"><svg class="lu"><use href="#i-arrow-right"/></svg></button>
+      <button class="sh-back" id="back" type="button" aria-label="חזרה">→</button>
       <span class="sh-step">שלב 3 מתוך 6</span>
       <div class="sh-prog" role="progressbar" aria-label="התקדמות בתהליך הקליטה" aria-valuemin="0" aria-valuemax="100"><b id="bar"></b></div>
     </div>
