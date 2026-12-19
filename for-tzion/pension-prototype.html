@@ -643,9 +643,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       + '<input class="sh-in" data-k="name" placeholder="שם הטופס"></div></div>'
       + '<div class="sh-f"><span>כותרת משנה</span><input class="sh-in" data-k="sub" placeholder="משפט קצר שמסביר לעובד מה לעשות"></div>'
       + '<div class="sh-f"><span>זמן משוער</span><div class="sh-row"><input class="sh-in sh-num" data-k="time" type="number" min="1"><span class="sh-mini">דקות</span></div></div>'
-      + '<div class="sh-f"><span>לוגו</span><div class="sh-row"><label class="sh-fb" style="cursor:pointer;flex:none">העלאה<input type="file" accept="image/*" data-logo style="display:none"></label><span class="sh-mini" data-logoname>אין לוגו: יוצג שם החברה</span><button type="button" class="sh-link" data-logoclear>הסרה</button></div></div>'
-      + '<div class="sh-f"><span>צבע הפס העליון</span><div class="sh-row"><input type="color" class="sh-color" data-k="brand"><span class="sh-mini" data-brandhex></span><button type="button" class="sh-link" data-brandreset>ללא צבע (כחול כהה)</button></div></div>'
-      + '<div class="sh-mini" style="line-height:1.5">הצבע צובע רק את הפס העליון. הכפתורים, הבחירה וההתקדמות תמיד בצבעי סינאל. כשמחולל הטפסים מחובר להרמוני, הלוגו והצבע מגיעים מהגדרות הארגון ומוצגים כאן לקריאה בלבד (DL0 R16a).</div>';
+      + '<div class="sh-f"><span>לוגו וצבע הפס העליון</span><div class="sh-mini" style="line-height:1.5">מגיעים מהרמוני ולא מוגדרים בתבנית: הלוגו מהשדה Company LOGO image, והצבע מהגדרות התהליכים. אין לוגו: יוצג שם החברה. אין צבע: הפס בכחול כהה. הצבע צובע רק את הפס העליון; הכפתורים, הבחירה וההתקדמות תמיד בצבעי סינאל.</div></div>';
     body.insertBefore(top, cfg.examples ? body.firstChild.nextSibling : body.firstChild);
 
     var bot = document.createElement('div');
@@ -690,12 +688,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       blk.addEventListener('change', onEdit);
     });
     top.querySelector('[data-pick]').addEventListener('click', function (e) { openPicker(e.currentTarget); });
-    top.querySelector('[data-brandreset]').addEventListener('click', function () { S.brand = '#27314A'; fillEditor(); later(); });
-    top.querySelector('[data-logo]').addEventListener('change', function (e) {
-      var f = e.target.files && e.target.files[0]; if (!f) return;
-      var r = new FileReader(); r.onload = function () { S.logo = r.result; S.logoName = f.name; fillEditor(); later(); }; r.readAsDataURL(f);
-    });
-    top.querySelector('[data-logoclear]').addEventListener('click', function () { S.logo = ''; S.logoName = ''; fillEditor(); later(); });
     fillEditor();
   }
   function onEdit(e) {
