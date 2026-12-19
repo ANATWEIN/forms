@@ -317,9 +317,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     { dbField: 'sick_days', labelHe: 'יתרת ימי מחלה', category: 'היעדרויות', type: 'days' },
     { dbField: 'termination_date', labelHe: 'תאריך פרישה', category: 'פרישה', type: 'date' },
     { dbField: 'pension_release_date', labelHe: 'מועד שחרור פנסיה/קופות', category: 'פרישה', type: 'date_calc' },
-    { dbField: 'PENSION_WAIT_MONTHS', labelHe: 'פנסיה — חודשי המתנה למי שאין ביטוח קיים', category: 'פנסיה', type: 'text' },
-    { dbField: 'STUDY_FUND_WAIT_MONTHS', labelHe: 'קרן השתלמות — חודשי המתנה', category: 'קרן השתלמות', type: 'text' },
-    { dbField: 'STUDY_FUND_RETRO', labelHe: 'קרן השתלמות — הפרשה רטרואקטיבית', category: 'קרן השתלמות', type: 'bool' },
     { dbField: 'Equip.Status', labelHe: 'סטטוס ציוד', category: 'ציוד', type: 'text' }
   ];
 
@@ -1011,6 +1008,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
         לא ← המלצה לעבוד עם מנהל ההסדר<br>
         לא יודע/ת ← בחירה בין האפשרויות שמוגדרות למטה
       </div>
+      <div class="ed-hint" style="margin-top:8px;">מועד תחילת ההפרשה לא מחושב בטופס. כשהשלב מאושר בהרמוני, נפתחת לחשב/ת השכר משימה להגדיר את ההפרשה בהרמוני שכר.</div>
     </div>
 
     <div class="divider"></div>
@@ -1029,20 +1027,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       <label>🛡️ פנסיה</label>
       <div class="step-card">
         <div class="field-group"><label>שאלה</label><input id="pQ" value="יש לך כיום קרן פנסיה פעילה?"></div>
-        <div class="ed-flow">מועד תחילת ההפרשה נקבע לכל עובד/ת לפי הנתונים בתיק בהרמוני. מי שיש לו/לה ביטוח פנסיוני פעיל — מהיום הראשון, לפי החוק.</div>
-        <div class="field-group"><label>שדה DB — חודשי המתנה למי שאין ביטוח פנסיוני (0 = מהיום הראשון לכולם)</label><div id="pDbMonthsHost"></div></div>
-        <div class="field-group"><label>הערה לעובד/ת בתקופת המתנה</label><textarea id="pNote" rows="3">ההפרשה תתחיל בתום {X} חודשי עבודה ({תאריך}), כי אין לך כיום ביטוח פנסיוני פעיל. אם יש לך בכל זאת, עדכן/י אותנו וההפרשה תתחיל מהיום הראשון.</textarea></div>
-        <div class="ed-hint">{X} = מספר החודשים, {תאריך} = מועד תחילת ההפרשה. שניהם מחושבים לכל עובד/ת.</div>
-        <div class="step-card" style="background:#fff;border-style:dashed;padding:10px 12px;">
-          <div class="step-card-title">👁 תצוגה לבדיקה — איזה עובד/ת?</div>
-          <div class="field-group"><select id="pProfile">
-            <option value="law" selected>לפי החוק — המתנה למי שאין ביטוח פנסיוני</option>
-            <option value="empty">השדה ריק בתיק — מחושב 6</option>
-            <option value="day1">לפי החוזה — מהיום הראשון לכולם</option>
-          </select></div>
-          <div class="field-group" id="pMonthsBox"><label>חודשי המתנה (לדוגמה)</label><input id="pMonths" type="number" min="1" value="6" style="width:80px;"></div>
-          <div class="ed-hint">בדיקה בלבד. בפועל לפי נתוני העובד/ת.</div>
-        </div>
         <div class="ed-row">
           <div class="field-group"><label>הפקדת עובד</label><input id="pEmp" value="6%"></div>
           <div class="field-group"><label>הפקדת מעסיק</label><input id="pEmpr" value="6.5%"></div>
@@ -1058,20 +1042,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       <label>💼 ביטוח מנהלים</label>
       <div class="step-card">
         <div class="field-group"><label>שאלה</label><input id="bQ" value="יש לך כיום פוליסת ביטוח מנהלים פעילה?"></div>
-        <div class="ed-flow">מועד תחילת ההפרשה נקבע לכל עובד/ת לפי הנתונים בתיק בהרמוני. מי שיש לו/לה ביטוח פנסיוני פעיל — מהיום הראשון, לפי החוק.</div>
-        <div class="field-group"><label>שדה DB — חודשי המתנה למי שאין ביטוח פנסיוני (0 = מהיום הראשון לכולם)</label><div id="bDbMonthsHost"></div></div>
-        <div class="field-group"><label>הערה לעובד/ת בתקופת המתנה</label><textarea id="bNote" rows="3">ההפרשה תתחיל בתום {X} חודשי עבודה ({תאריך}), כי אין לך כיום ביטוח פנסיוני פעיל. אם יש לך בכל זאת, עדכן/י אותנו וההפרשה תתחיל מהיום הראשון.</textarea></div>
-        <div class="ed-hint">{X} = מספר החודשים, {תאריך} = מועד תחילת ההפרשה. שניהם מחושבים לכל עובד/ת.</div>
-        <div class="step-card" style="background:#fff;border-style:dashed;padding:10px 12px;">
-          <div class="step-card-title">👁 תצוגה לבדיקה — איזה עובד/ת?</div>
-          <div class="field-group"><select id="bProfile">
-            <option value="law" selected>לפי החוק — המתנה למי שאין ביטוח פנסיוני</option>
-            <option value="empty">השדה ריק בתיק — מחושב 6</option>
-            <option value="day1">לפי החוזה — מהיום הראשון לכולם</option>
-          </select></div>
-          <div class="field-group" id="bMonthsBox"><label>חודשי המתנה (לדוגמה)</label><input id="bMonths" type="number" min="1" value="6" style="width:80px;"></div>
-          <div class="ed-hint">בדיקה בלבד. בפועל לפי נתוני העובד/ת.</div>
-        </div>
         <div class="ed-row">
           <div class="field-group"><label>הפקדת עובד</label><input id="bEmp" value="6%"></div>
           <div class="field-group"><label>הפקדת מעסיק</label><input id="bEmpr" value="6.5%"></div>
@@ -1087,9 +1057,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       <label>🎓 קרן השתלמות</label>
       <div class="step-card">
         <div class="field-group"><label>שאלה</label><input id="sQ" value="יש לך כיום קרן השתלמות פעילה?"></div>
-        <div class="ed-flow">כל עובד/ת מקבל/ת את הגרסה שמתאימה לו/לה, לפי נתוני הזכאות בתיק העובד בהרמוני.</div>
-        <div class="field-group"><label>שדה DB — חודשי המתנה (0 = מהיום הראשון)</label><div id="sDbMonthsHost"></div></div>
-        <div class="field-group"><label>שדה DB — הפרשה רטרואקטיבית</label><div id="sDbRetroHost"></div></div>
         <div class="ed-row">
           <div class="field-group"><label>הפקדת עובד</label><input id="sEmp" value="2.5%"></div>
           <div class="field-group"><label>הפקדת מעסיק</label><input id="sEmpr" value="7.5%"></div>
@@ -1098,40 +1065,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
         <div class="ed-hint">"ללא" = האפשרות "קופת ברירת המחדל" לא תוצג בקרן ההשתלמות.</div>
       </div>
 
-      <div class="step-card" style="margin-top:8px;">
-        <div class="step-card-title">גרסה א׳ — זכאי/ת מהיום הראשון</div>
-        <div class="ed-hint">השאלה ובחירת הקרן מוצגות כבר עכשיו, בלי הערה.</div>
-      </div>
-
-      <div class="step-card" style="margin-top:8px;">
-        <div class="step-card-title">גרסה ב׳ — זכאי/ת בעוד X חודשים</div>
-        <label class="ed-tog"><span><b>מי שיש לו/לה קרן השתלמות פעילה — זכאי/ת מהיום הראשון</b><br><span class="ed-hint">תשובה "כן" מבטלת את תקופת ההמתנה. "לא" או "לא יודע/ת" — נשארת תקופת ההמתנה.</span></span><input type="checkbox" id="sDay1Existing"></label>
-        <div class="field-group">
-          <label>מה העובד/ת מקבל/ת עכשיו</label>
-          <select id="sWaitMode">
-            <option value="now" selected>בחירת קרן כבר עכשיו, עם הערה</option>
-            <option value="later">הודעה בלבד — טופס הבחירה יישלח לקראת מועד הזכאות</option>
-          </select>
-        </div>
-        <div class="field-group" id="sRemindBox"><label>שליחת טופס הבחירה — ימים לפני מועד הזכאות</label><input id="sRemindDays" type="number" min="0" max="90" value="30" style="width:80px;"></div>
-        <div class="field-group"><label>הערה לעובד/ת — עם הפרשה רטרואקטיבית</label><textarea id="sNoteRetro" rows="3">את/ה זכאי/ת להפרשה לקרן השתלמות בתום {X} חודשי עבודה ({תאריך}). במועד הזה יופקדו גם הסכומים עבור החודשים שעברו, רטרואקטיבית מהיום הראשון.</textarea></div>
-        <div class="field-group"><label>הערה לעובד/ת — בלי הפרשה רטרואקטיבית</label><textarea id="sNoteAfter" rows="3">את/ה זכאי/ת להפרשה לקרן השתלמות בתום {X} חודשי עבודה ({תאריך}). עד אז לא יבוצעו הפקדות, ולכן לא תראה/י אותן בתלושים הראשונים.</textarea></div>
-        <div class="ed-hint">{X} = מספר החודשים, {תאריך} = מועד הזכאות. שניהם מחושבים לכל עובד/ת.</div>
-        <div class="ed-warn" id="sNoteWarn" style="display:none;">חובה למלא את שתי ההערות, כדי שכל עובד/ת בתקופת המתנה יבין/תבין למה אין הפקדה בתלוש הראשון.</div>
-      </div>
-
-      <div class="step-card" style="margin-top:8px;background:#fff;border-style:dashed;">
-        <div class="step-card-title">👁 תצוגה לבדיקה — איזה עובד/ת?</div>
-        <div class="field-group">
-          <select id="sProfile">
-            <option value="day1">זכאי/ת מהיום הראשון</option>
-            <option value="after" selected>זכאי/ת בעוד X חודשים, בלי רטרו</option>
-            <option value="retro">זכאי/ת בעוד X חודשים, עם רטרו</option>
-          </select>
-        </div>
-        <div class="field-group" id="sMonthsBox"><label>חודשי המתנה (לדוגמה)</label><input id="sMonths" type="number" min="1" value="6" style="width:80px;"></div>
-        <div class="ed-hint">בדיקה בלבד. בפועל הגרסה נקבעת לפי נתוני העובד/ת.</div>
-      </div>
     </div>
 
 
@@ -1260,8 +1193,6 @@ var PROD={
   managers:{label:'ביטוח מנהלים',the:'פוליסת ביטוח המנהלים',active:'פוליסת ביטוח מנהלים פעילה',pick:'פוליסה',payslip:'"ביטוח מנהלים"',icon:ic('briefcase'),color:'#27314A',demoFund:'מגדל ביטוח מנהלים'},
   study:{label:'קרן השתלמות',the:'קרן ההשתלמות',active:'קרן השתלמות פעילה',pick:'קרן',payslip:'"קרן השתלמות"',icon:ic('graduation-cap'),color:'#27314A',demoFund:'אלטשולר שחם השתלמות'}
 };
-var studyDb={months:'STUDY_FUND_WAIT_MONTHS',retro:'STUDY_FUND_RETRO'};
-var pensionDb={p:'PENSION_WAIT_MONTHS',b:'PENSION_WAIT_MONTHS'};
 
 /* ── מצב הזרימה ── */
 var ANS={};
@@ -1269,7 +1200,7 @@ var st={prods:[],i:0,view:'q',hist:[]};
 var flowState={signed:false,confirmType:'signature',confirmText:'קראתי והבנתי',signatureImg:null};
 var lastMode=null;
 
-function flowKey(){return getProds().join()+'|'+v('sProfile')+'|'+v('sWaitMode')+'|'+chk('sDay1Existing')+'|'+v('pProfile')+'|'+v('bProfile');}
+function flowKey(){return getProds().join();}
 function getProds(){return [v('prodMode')||'pension'];}
 var PRE={pension:'p',managers:'b',study:'s'};
 function docName(){return v('kDoc')||'טופס קוביות';}
@@ -1296,46 +1227,7 @@ function rates(p){
   r.push(['פיצויים',v(PRE[p]+'Sev')]);
   return r;
 }
-/* זכאות לקרן השתלמות — לכל עובד/ת לפי הנתונים בתיק (כאן לפי בורר הבדיקה) */
-function sProf(){return v('sProfile')||'day1';}
-function sX(){return parseInt(v('sMonths'),10)||0;}
-function studyWaiting(){return sProf()!=='day1';}
-function studyLater(){return studyWaiting()&&v('sWaitMode')==='later';}
-function fmtD(d){return ddmmyyyy(d);}
-function fromStart(n){var m=String(empDemo.EMP_DATE_START||'').split('/');var d=(m.length===3)?new Date(+m[2],+m[1]-1,+m[0]):new Date();d.setMonth(d.getMonth()+n);return d;}
-function eligDate(){return fromStart(sX());}
-/* פנסיה וביטוח מנהלים: ביטוח קיים → מהיום הראשון (חוק); אין → לפי חודשי ההמתנה בתיק */
-function pWait(p){return v(PRE[p]+'Profile')!=='day1';}
-function pX(p){if(v(PRE[p]+'Profile')==='empty')return 6;return parseInt(v(PRE[p]+'Months'),10)||0;}
-function pWaitText(p){return 'בתום '+pX(p)+' חודשי עבודה ('+fmtD(fromStart(pX(p)))+')';}
-function pNote(p){return v(PRE[p]+'Note').replace(/\{X\}/g,pX(p)).replace(/\{תאריך\}/g,fmtD(fromStart(pX(p))));}
-function pEligHtml(p){
-  if(!pWait(p))return '<div class="elig"><div class="elig-t">מועד תחילת ההפרשה</div><div class="elig-v">מהיום הראשון לעבודה</div></div>';
-  return '<div class="elig"><div class="elig-t">מועד תחילת ההפרשה</div><div class="elig-v">אם יש לך ביטוח פנסיוני פעיל — מהיום הראשון</div>'
-    +'<div class="elig-r">אם אין — '+esc(pWaitText(p))+'</div></div>';
-}
-function sendDate(){var d=eligDate();d.setDate(d.getDate()-(parseInt(v('sRemindDays'),10)||0));var t=new Date();return d<t?t:d;}
-/* קרן קיימת מבטלת את ההמתנה (כשהאפשרות מופעלת) */
-function studyDay1ByExisting(){return studyWaiting()&&chk('sDay1Existing')&&ANS.study&&ANS.study.has==='yes';}
-function studyNote(){
-  if(studyDay1ByExisting())return '';
-  if(!studyWaiting())return '';
-  return v(sProf()==='retro'?'sNoteRetro':'sNoteAfter').replace(/\{X\}/g,sX()).replace(/\{תאריך\}/g,fmtD(eligDate()));
-}
-function studyStart(){
-  if(studyDay1ByExisting())return 'מהיום הראשון לעבודה (יש קרן השתלמות קיימת)';
-  if(!studyWaiting())return 'מהיום הראשון לעבודה';
-  var base='בתום '+sX()+' חודשי עבודה ('+fmtD(eligDate())+')';
-  return sProf()==='retro'?base+', רטרואקטיבית מהיום הראשון':base+', ללא רטרואקטיביות';
-}
-function startText(p){
-  if(p==='study')return studyStart();
-  var a=A(p);
-  if(!pWait(p))return 'מהיום הראשון לעבודה';
-  if(a.has==='yes')return 'מהיום הראשון לעבודה (יש ביטוח פנסיוני קיים)';
-  if(a.has==='no')return pWaitText(p);
-  return 'מהיום הראשון אם יש ביטוח פנסיוני קיים, אחרת '+pWaitText(p);
-}
+/* מועד תחילת ההפרשה לא מחושב בטופס (שלב 1): חשב/ת השכר מגדיר/ה אותו בהרמוני שכר אחרי אישור השלב */
 function fallbackText(p){
   return (v('uFallback')==='default'&&defaultName(p))
     ?'שיוך לקופת ברירת המחדל: '+defaultName(p)
@@ -1351,8 +1243,6 @@ function showScreen(id){
 function go(view){st.hist.push({i:st.i,view:st.view});st.view=view;renderFlow();}
 function back(){var h=st.hist.pop();if(!h)return;st.i=h.i;st.view=h.view;renderFlow();}
 function answer(x){
-  /* הודעה בלבד + אפשרות קרן קיימת: רק "כן" ממשיך לבחירה עכשיו */
-  if(cur()==='study'&&studyLater()&&x!=='yes'){var s0=A('study');s0.has=x;s0.auto=false;stepDone('scheduled');return;}
   var a=A(cur());a.has=x;a.viaUnsure=false;a.auto=false;
   /* פרמטר חברה: "לא" / "לא יודע/ת" → שיוך ישיר למנהל ההסדר, בלי בחירה */
   if(x!=='yes'&&chk('mAuto')){a.choice='manager';a.auto=true;a.viaUnsure=(x==='unsure');go('manager');return;}
@@ -1387,35 +1277,13 @@ function toggleMgr(){var a=A(cur());a.mgrConsent=!a.mgrConsent;renderFlow();}
 
 /* ── בניית המסך הנוכחי ── */
 function ynBtn(k,label,a){return '<button class="yn-btn'+(a.has===k?' sel':'')+'" onclick="answer(\''+k+'\')">'+esc(label)+'</button>';}
-function eligHtml(){
-  var note=studyNote().trim();
-  if(note&&chk('sDay1Existing'))note+=' אם יש לך קרן השתלמות פעילה, ההפרשה תתחיל מהיום הראשון.';
-  if(note&&!studyLater())note+=' כדאי לבחור קרן כבר עכשיו, כדי שההפקדה הראשונה תיכנס בזמן.';
-  return '<div class="elig"><div class="elig-t">מועד הזכאות להפרשה</div><div class="elig-v">'+esc(studyStart())+'</div>'
-    +'<div class="elig-r">הפקדת עובד '+esc(v('sEmp'))+' · הפקדת מעסיק '+esc(v('sEmpr'))+'</div>'
-    +(note?'<div class="note-box">'+ic('info')+'<span>'+esc(note)+'</span></div>':'')+'</div>';
-}
 function renderFlow(){
   showScreen('screen1');
   var p=cur(),P=PROD[p],a=A(p),V=st.view,h='';
   if(st.resumed)h+='<div class="note-box" style="margin:0 0 16px">'+ic('info')+'<span><b>המשיכ/י מאיפה שעצרת.</b> מה שמילאת נשמר.</span></div>';
   if(st.prods.length>1)h+='<div class="pq-chip">'+P.icon+' '+P.label+' · '+(st.i+1)+' מתוך '+st.prods.length+'</div>';
 
-  if(V==='q'&&p==='study'&&studyLater()){
-    /* גרסה ב׳ במצב "הודעה בלבד": אין בחירה עכשיו */
-    if(chk('sDay1Existing')){
-      h+=eligHtml()
-        +'<div class="fs-question">'+esc(v('sQ'))+'</div><div class="yn-btns">'
-        +ynBtn('yes',v('aYes'),a)+ynBtn('no',v('aNo'),a)+ynBtn('unsure',v('aUnsure'),a)+'</div>'
-        +'<div class="ed-hint" style="text-align:center;">אם אין, טופס בחירת הקרן יישלח אליך ב-'+fmtD(sendDate())+'.</div>';
-    } else {
-      h+=eligHtml()
-        +'<div class="info-card">טופס בחירת קרן ההשתלמות יישלח אליך ב-'+fmtD(sendDate())+'. בינתיים אין צורך לעשות דבר.</div>'
-        +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'scheduled\')">הבנתי</button></div>';
-    }
-  }
-  else if(V==='q'){
-    h+=(p==='study')?eligHtml():pEligHtml(p);
+  if(V==='q'){
     h+='<div class="fs-question">'+esc(v(PRE[p]+'Q'))+'</div><div class="yn-btns">'
       +ynBtn('yes',v('aYes'),a)+ynBtn('no',v('aNo'),a)+ynBtn('unsure',v('aUnsure'),a)+'</div>';
   }
@@ -1453,7 +1321,6 @@ function renderFlow(){
   else if(V==='manager'&&!v('mName').trim()){
     /* לא הוגדר מנהל הסדר לחברה (ה4, מצב ריק) */
     h+='<div class="fs-title">נשלים את הבחירה איתך</div>'
-      +((p!=='study'&&pWait(p)&&a.has==='no'&&pNote(p).trim())?'<div class="note-box" style="margin:0 0 12px;">'+ic('info')+'<span>'+esc(pNote(p))+'</span></div>':'')
       +'<div class="info-card">נציג/ת משאבי אנוש ייצור/תיצור איתך קשר להשלמת הבחירה.</div>'
       +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'hr\')">המשך</button></div>'
       +'<span class="text-link" onclick="choose(\'continue\')">יש לי סוכן משלי — אעלה '+esc(docName())+'</span>';
@@ -1465,7 +1332,6 @@ function renderFlow(){
     if(a.auto)sub=a.viaUnsure?'מנהל ההסדר של הארגון יבדוק עבורך אם יש לך '+P.active+', ויטפל בכל השאר. אין צורך לבחור או להעלות דבר.'
       :'מנהל ההסדר של הארגון יתאים לך קרן ומסלול ויטפל בכל השאר. אין צורך לבחור או להעלות דבר.';
     h+='<div class="fs-title">מנהל ההסדר ילווה אותך</div><div class="fs-sub">'+esc(sub)+'</div>'
-      +((p!=='study'&&pWait(p)&&a.has==='no'&&pNote(p).trim())?'<div class="note-box" style="margin:0 0 12px;">'+ic('info')+'<span>'+esc(pNote(p))+'</span></div>':'')
       +'<div class="mgr-card"><div class="mgr-top"><span class="mgr-name">'+esc(v('mName'))+'</span><span class="rec">מומלץ</span></div>'
       +'<div class="mgr-co">'+esc(v('mCompany'))+' · מנהל ההסדר של הארגון</div><div class="mgr-contact">'
       +(v('mPhone')?'<a href="tel:'+esc(v('mPhone'))+'">'+ic('phone',16)+' '+esc(v('mPhone'))+'</a>':'')
@@ -1505,7 +1371,7 @@ function renderFlow(){
     var r=rates(p).map(function(x){return '<div class="dp-row"><span class="dp-label">'+esc(x[0])+'</span><span class="dp-value">'+esc(x[1])+'</span></div>';}).join('');
     h+='<div class="fs-title">קופת ברירת המחדל של הארגון</div><div class="fs-sub">ההפרשות יועברו לקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.</div>'
       +'<div class="default-pension"><div class="dp-title">'+esc(defaultName(p))+'</div>'+r
-      +'<div class="dp-row"><span class="dp-label">תחילת הפרשות</span><span class="dp-value">'+esc(startText(p))+'</span></div></div>'
+      +'</div>'
       +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'default\')">אישור והמשך</button></div>';
   }
 
@@ -1520,7 +1386,6 @@ function decision(p){
   if(a.choice==='manager')return a.auto?'שיוך אוטומטי למנהל ההסדר':'בחירת '+PROD[p].pick+' דרך מנהל ההסדר';
   if(a.choice==='self')return 'בבדיקה שלי · תשובה עד '+addDays(v('uDays'));
   if(a.choice==='default')return 'קופת ברירת המחדל של הארגון';
-  if(a.choice==='scheduled')return 'טופס הבחירה יישלח ב-'+fmtD(sendDate());
   if(a.choice==='hr')return 'השלמה מול משאבי אנוש';
   return '—';
 }
@@ -1529,7 +1394,6 @@ function status(p){
   var a=A(p);
   if(a.choice==='continue'&&a.file)return ['ממתין לאימות','st-n'];
   if(a.choice==='default')return ['הושלם','st-n'];
-  if(a.choice==='scheduled')return ['יישלח במועד','st-n'];
   if(a.choice==='continue')return ['ממתין ל'+docName(),'st-act'];
   if(a.choice==='manager')return ['ממתין למנהל ההסדר','st-n'];
   if(a.choice==='hr')return ['ממתין להשלמה','st-n'];
@@ -1541,8 +1405,8 @@ function goSign(){
   $('signSummary').innerHTML=st.prods.map(function(p){
     var s=status(p);
     return '<div class="sum-block"><div class="sum-h">'+PROD[p].icon+' '+PROD[p].label+' <span class="st-pill '+s[1]+'">'+s[0]+'</span></div>'
-      +row('החלטה',decision(p))+row(PROD[p].pick==='פוליסה'?'פוליסה':'קרן',fundOf(p))+row('תחילת הפרשות',startText(p))+'</div>';
-  }).join('');
+      +row('החלטה',decision(p))+row(PROD[p].pick==='פוליסה'?'פוליסה':'קרן',fundOf(p))+'</div>';
+  }).join('')+'<div class="note-box" style="margin:0 0 16px;">'+ic('info')+'<span>מחלקת השכר תעדכן אותך מתי תתחיל ההפרשה.</span></div>';
   flowState.signed=false;flowState.signatureImg=null;
   showScreen('screenSign');
   buildSignArea();$('signBtn').disabled=true;
@@ -1600,12 +1464,10 @@ function finishCase(){
       +(a.agentName&&a.choice==='continue'?row('סוכן',a.agentName+(a.agentPhone?' · '+a.agentPhone:'')):'')
       +(a.choice==='manager'?row('מנהל ההסדר',v('mName')+' · '+v('mCompany')):'')
       +row('סטטוס',s[0]);
-    var noteTxt=(p==='study')?studyNote().trim():((pWait(p)&&a.has==='no')?pNote(p).trim():'');
-    var note=noteTxt?'<div class="note-box" style="margin-top:6px;">'+ic('info')+'<span>'+esc(noteTxt)+'</span></div>':'';
     return '<div class="pdoc"><div class="pdoc-head" style="background:'+P.color+'"><div class="pdoc-title">'+P.icon+' '+P.label+' — הצהרה ובחירה</div><div class="pdoc-meta">אסמכתא '+ref+'</div></div>'
       +'<div class="pdoc-body"><div><div class="pdoc-sec">פרטי העובד/ת</div>'+empFieldsCfg.map(function(f){return row(f.label,empVal(f.dbField));}).join('')+'</div>'
       +'<div><div class="pdoc-sec">הבחירה</div>'+dec+'</div>'
-      +'<div><div class="pdoc-sec">שיעורי הפקדה</div>'+rates(p).map(function(x){return row(x[0],x[1]);}).join('')+row('תחילת הפרשות',startText(p))+note+'</div></div>'
+      +'<div><div class="pdoc-sec">שיעורי הפקדה</div>'+rates(p).map(function(x){return row(x[0],x[1]);}).join('')+'</div></div>'
       +'<div class="pdoc-sign"><div style="font-size:10px;color:var(--text3);max-width:150px;line-height:1.4;">נשמר בתיק העובד/ת ונשלח למחלקת השכר.</div>'+signHtml+'</div></div>';
   }).join('');
 
@@ -1618,8 +1480,7 @@ function finishCase(){
     else if(a.choice==='manager'){if(a.auto)items.push(L+': שיוך אוטומטי למנהל ההסדר לפי הגדרות החברה');items.push(L+': נפתחה משימה לחשב/ת השכר מול '+v('mName')+' ('+v('mCompany')+'): יצירת קשר עם העובד/ת תוך '+v('mSla')+' ימי עסקים והעברת '+docName()+' לחברה ולשכר');}
     else if(a.choice==='self'){items.push(L+': תזכורת לעובד/ת 7 ימים לפני מועד ההחלטה ('+addDays(v('uDays'))+')');items.push(L+': אם אין תשובה במועד — '+fallbackText(p));}
     else if(a.choice==='default'){items.push(L+': שיוך לקופת ברירת המחדל '+defaultName(p));}
-    else if(a.choice==='scheduled'){items.push(L+': נקבעה שליחת טופס בחירת הקרן ב-'+fmtD(sendDate()));}
-    items.push(L+': מועד תחילת ההפרשה נרשם בשכר — '+startText(p));
+    items.push(L+': כשהשלב יאושר בהרמוני, תיפתח לחשב/ת השכר משימה להגדיר את ההפרשה בהרמוני שכר');
   });
   items.push('עודכן הסטטוס בתיק הקליטה');
   var list=$('notifyList');list.innerHTML='<div style="font-size:11px;color:#9C98B8;text-align:center;">יציאה לממשק…</div>';
@@ -1639,11 +1500,7 @@ function resetFlow(){
 function syncEditor(){
   function show(id,on){var e=$(id);if(e)e.style.display=on?'':'none';}
   var t=v('prodMode');show('secPension',t==='pension');show('secManagers',t==='managers');show('secStudy',t==='study');
-  show('sMonthsBox',sProf()!=='day1');
-  show('pMonthsBox',v('pProfile')==='law');show('bMonthsBox',v('bProfile')==='law');
   var hasM=!!v('mName').trim();$('mAuto').disabled=!hasM;if(!hasM)$('mAuto').checked=false;show('mAutoWarn',!hasM);
-  show('sRemindBox',v('sWaitMode')==='later');
-  show('sNoteWarn',$('sNoteRetro')&&(!v('sNoteRetro').trim()||!v('sNoteAfter').trim()));
   var auto=chk('mAuto');
   show('uAutoWarn',auto);
   show('uWarn',!auto&&!chk('uMgr')&&!chk('uSelf')&&!chk('uDefault'));
@@ -1667,7 +1524,6 @@ function refresh(){
 }
 document.querySelector('.editor-panel').addEventListener('input',refresh);
 document.querySelector('.editor-panel').addEventListener('change',refresh);
-/* הערת ברירת מחדל לפי מועד הזכאות — מוחלפת רק אם לא נערכה */
 /* שם הטופס וכותרת המשנה מתעדכנים לפי סוג הקופה, אם לא נערכו ידנית */
 var TYPE_TXT={
   pension:{name:'פנסיה',sub:'כמה שאלות קצרות, כדי שההפרשות לפנסיה ייכנסו לקרן הנכונה מהמועד הנכון.'},
@@ -1684,21 +1540,6 @@ $('prodMode').addEventListener('change',function(){
   if(names.indexOf(v('fName'))>=0)setShellText('name','fName',t.name);
   if(subs.indexOf(v('fSub'))>=0)setShellText('sub','fSub',t.sub);
 });
-/* בוררי שדות ה-DB של זכאות קרן ההשתלמות */
-function renderStudyDb(){
-  [['sDbMonthsHost','months'],['sDbRetroHost','retro']].forEach(function(x){
-    var host=$(x[0]);if(!host)return;host.innerHTML='';
-    host.appendChild(buildDBDropdown(studyDb[x[1]],function(val){studyDb[x[1]]=val;}));
-  });
-}
-renderStudyDb();
-function renderPensionDb(){
-  ['p','b'].forEach(function(k){
-    var host=$(k+'DbMonthsHost');if(!host)return;host.innerHTML='';
-    host.appendChild(buildDBDropdown(pensionDb[k],function(val){pensionDb[k]=val;}));
-  });
-}
-renderPensionDb();
 
 /* ── פרטי העובד: מקור DB + מי ממלא ── */
 var empFieldsCfg=[
@@ -1723,9 +1564,9 @@ function renderEmpFieldsCfg(){
 }
 
 /* ── שמירה וטעינה (נקראות גם מהמעטפת הקבועה) ── */
-var FIELDS=['fName','fSub','fTime','fStepCur','fStepTotal','prodMode','aYes','aNo','aUnsure','pQ','pProfile','pMonths','pNote','pEmp','pEmpr','pSev','pDefault','bQ','bProfile','bMonths','bNote','bEmp','bEmpr','bSev','bDis','bDefault','sQ','sProfile','sMonths','sWaitMode','sRemindDays','sNoteRetro','sNoteAfter','sDay1Existing','sEmp','sEmpr','sDefault','kDoc','kInfo','kAgent','kLater','kDays','mAuto','mName','mCompany','mPhone','mEmail','mSla','mResp','uMgr','uSelf','uDefault','uDays','uFallback','hasSigOpt','hasCheckOpt','confirmOptText'];
+var FIELDS=['fName','fSub','fTime','fStepCur','fStepTotal','prodMode','aYes','aNo','aUnsure','pQ','pEmp','pEmpr','pSev','pDefault','bQ','bEmp','bEmpr','bSev','bDis','bDefault','sQ','sEmp','sEmpr','sDefault','kDoc','kInfo','kAgent','kLater','kDays','mAuto','mName','mCompany','mPhone','mEmail','mSla','mResp','uMgr','uSelf','uDefault','uDays','uFallback','hasSigOpt','hasCheckOpt','confirmOptText'];
 function getData(){
-  var d={formType:'pension-questions',savedAt:new Date().toISOString(),empFields:JSON.parse(JSON.stringify(empFieldsCfg)),studyDb:JSON.parse(JSON.stringify(studyDb)),pensionDb:JSON.parse(JSON.stringify(pensionDb))};
+  var d={formType:'pension-questions',savedAt:new Date().toISOString(),empFields:JSON.parse(JSON.stringify(empFieldsCfg))};
   FIELDS.forEach(function(id){var e=$(id);if(e)d[id]=e.type==='checkbox'?e.checked:e.value;});
   return d;
 }
@@ -1733,8 +1574,6 @@ function loadForm(d){
   if(!d)return;
   FIELDS.forEach(function(id){var e=$(id);if(!e||d[id]===undefined)return;if(e.type==='checkbox')e.checked=!!d[id];else e.value=d[id];});
   if(d.empFields){empFieldsCfg=d.empFields;renderEmpFieldsCfg();}
-  if(d.studyDb){studyDb=d.studyDb;renderStudyDb();}
-  if(d.pensionDb){pensionDb=d.pensionDb;renderPensionDb();}
   lastMode=null;refresh();
 }
 
