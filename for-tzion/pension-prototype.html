@@ -1071,7 +1071,6 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
         <div class="field-group"><label>שם המסמך</label><input id="kDoc" value="טופס קוביות"></div>
         <div class="field-group"><label>הסבר לעובד/ת</label><textarea id="kInfo" rows="3">את {שם המסמך} מקבלים מהסוכן או מחברת הביטוח שלך. בעזרתו נפקיד ישירות לקופה הקיימת, בלי לפתוח חשבון חדש.</textarea></div>
         <label class="ed-tog"><span>לבקש את פרטי הסוכן (שם וטלפון)</span><input type="checkbox" id="kAgent" checked></label>
-        <label class="ed-tog"><span>לאפשר "אעלה את הטופס מאוחר יותר"</span><input type="checkbox" id="kLater" checked></label>
         <div class="field-group"><label>ימים להעלאת הטופס</label><input id="kDays" type="number" min="1" max="90" value="14" style="width:80px;"></div>
       </div>
     </div>
@@ -1246,6 +1245,7 @@ function answer(x){
 }
 function choose(c,viaUnsure){
   var a=A(cur());a.choice=c;a.auto=false;if(viaUnsure)a.viaUnsure=true;
+  if(c==='manager'){a.later=false;a.saved=false;} /* ה3 R10: M4 אחרי שמירה מבטל את הסימון "חסר" */
   go({continue:'upload',manager:'manager',self:'self',default:'def'}[c]);
 }
 function stepDone(choice){
@@ -1266,7 +1266,11 @@ function onFile(inp){
   renderFlow();
 }
 function clearFile(){var a=A(cur());a.file=null;a.fund='';a.policy='';renderFlow();}
-function toggleLater(){var a=A(cur());a.later=!a.later;renderFlow();}
+function toggleLater(){var a=A(cur());a.later=!a.later;if(a.later&&!a.laterDate)a.laterDate=addDays(v('kDays'));renderFlow();}
+/* ה3 R8: שמירה בלי קובץ — השלב לא נשלח, לא עוברים לסיכום */
+function saveLater(){var a=A(cur());a.saved=true;st.resumed=false;st.hist.push({i:st.i,view:st.view});st.view='pending';renderFlow();}
+/* ה3 R10: "להעלות: {שם המסמך}" חוזר ישר למסך ההעלאה, עם מה שנשמר */
+function resumeUpload(){st.resumed=true;st.view='upload';renderFlow();}
 function toggleMgr(){var a=A(cur());a.mgrConsent=!a.mgrConsent;renderFlow();}
 
 /* ── בניית המסך הנוכחי ── */
@@ -1300,16 +1304,28 @@ function renderFlow(){
     } else {
       h+='<label class="upload-box"><input type="file" accept=".pdf,image/*" style="display:none" onchange="onFile(this)"><b>'+ic('camera')+' צילום או העלאת קובץ</b><span>PDF או תמונה, עד 10MB</span></label>'
         +(a.uploadErr?'<div class="note-box act" style="margin:-2px 0 12px;">'+ic('triangle-alert')+'<span>ההעלאה לא הצליחה. נסו שוב, או העלו קובץ PDF או תמונה עד 10MB.</span></div>':'');
-      if(chk('kLater'))
-        h+='<div class="consent-row'+(a.later?' checked':'')+'" onclick="toggleLater()"><div class="consent-box">'+ic('check',14)+'</div><div class="consent-txt">עדיין אין לי את הטופס. אעלה אותו עד <b>'+addDays(v('kDays'))+'</b>, ותישלח אליי תזכורת.</div></div>';
+      /* M3 מוצג תמיד כשלא הועלה קובץ (ה3 R5). התאריך נקבע בסימון הראשון ולא משתנה */
+      h+='<div class="consent-row'+(a.later?' checked':'')+'" onclick="toggleLater()"><div class="consent-box">'+ic('check',14)+'</div><div class="consent-txt">עדיין אין לי את הטופס. אעלה אותו עד <b>'+(a.laterDate||addDays(v('kDays')))+'</b>, ותישלח אליי תזכורת.</div></div>';
     }
     if(chk('kAgent'))
       h+='<div class="mini-h">פרטי הסוכן <span style="font-weight:400;color:var(--text3);font-size:11px;">(לא חובה)</span></div><div class="mini-fields">'
         +'<div><label>שם הסוכן</label><input value="'+esc(a.agentName)+'" oninput="A(cur()).agentName=this.value"></div>'
         +'<div><label>טלפון</label><input value="'+esc(a.agentPhone)+'" inputmode="tel" placeholder="9 או 10 ספרות" onchange="A(cur()).agentPhone=this.value;renderFlow()"'+(phoneBad(a)?' aria-invalid="true" style="border-color:#B4430F"':'')+'>'
         +(phoneBad(a)?'<div class="field-err">'+ic('triangle-alert',16)+' מספר טלפון של 9 או 10 ספרות</div>':'')+'</div></div>';
-    h+='<div class="phone-footer"><button class="action-btn"'+((a.file||a.later)&&!phoneBad(a)?'':' disabled')+' onclick="stepDone()">המשך</button></div>'
+    var saveOnly=!a.file&&a.later;
+    h+='<div class="phone-footer"><button class="action-btn"'+((a.file||a.later)&&!phoneBad(a)?'':' disabled')+' onclick="'+(saveOnly?'saveLater()':'stepDone()')+'">'+(saveOnly?'שמירה ומעבר לשלב הבא':'המשך')+'</button></div>'
       +'<span class="text-link" onclick="choose(\'manager\')">אין לי סוכן — מנהל ההסדר יטפל בזה בשבילי</span>';
+  }
+
+  else if(V==='pending'){
+    /* ה3 R8–R10: השלב נשמר בלי טופס. התהליך לא מסתיים לעובד/ת עד שהטופס עולה */
+    var dl=a.laterDate||addDays(v('kDays'));
+    h+='<div class="fs-title">השלב נשמר</div>'
+      +'<div class="note-box act" style="margin:0 0 14px">'+ic('triangle-alert')+'<span><b>חסר '+esc(docName())+' עד '+dl+'</b></span></div>'
+      +'<div class="fs-sub">כמעט סיימת. נשאר להעלות את '+esc(docName())+' עד '+dl+'. עד אז התהליך לא מסתיים.</div>'
+      +'<div class="mini-h">כך זה מופיע ב"דורש טיפול"</div>'
+      +'<div class="file-chip" style="justify-content:space-between">'+ic('file-text')+'<span class="fn"><b>להעלות: '+esc(docName())+'</b><br><span style="font-size:12px;color:var(--text3)">עד '+dl+' · '+esc(P.label)+'</span></span><button onclick="resumeUpload()">להעלות</button></div>'
+      +'<div class="phone-footer"><button class="action-btn" onclick="toast(\'בתהליך עצמו נפתח עכשיו השלב הבא של העובד/ת\')">לשלב הבא בתהליך</button></div>';
   }
 
   else if(V==='manager'&&!v('mName').trim()){
@@ -1558,7 +1574,7 @@ function renderEmpFieldsCfg(){
 }
 
 /* ── שמירה וטעינה (נקראות גם מהמעטפת הקבועה) ── */
-var FIELDS=['fName','fSub','fTime','fStepCur','fStepTotal','prodMode','aYes','aNo','aUnsure','pQ','pEmp','pEmpr','pSev','pDefault','bQ','bEmp','bEmpr','bSev','bDis','bDefault','sQ','sEmp','sEmpr','sDefault','kDoc','kInfo','kAgent','kLater','kDays','mAuto','mName','mCompany','mPhone','mEmail','mSla','mResp','uMgr','uSelf','uDefault','uDays','uFallback','hasSigOpt','hasCheckOpt','confirmOptText'];
+var FIELDS=['fName','fSub','fTime','fStepCur','fStepTotal','prodMode','aYes','aNo','aUnsure','pQ','pEmp','pEmpr','pSev','pDefault','bQ','bEmp','bEmpr','bSev','bDis','bDefault','sQ','sEmp','sEmpr','sDefault','kDoc','kInfo','kAgent','kDays','mAuto','mName','mCompany','mPhone','mEmail','mSla','mResp','uMgr','uSelf','uDefault','uDays','uFallback','hasSigOpt','hasCheckOpt','confirmOptText'];
 function getData(){
   var d={formType:'pension-questions',savedAt:new Date().toISOString(),empFields:JSON.parse(JSON.stringify(empFieldsCfg))};
   FIELDS.forEach(function(id){var e=$(id);if(e)d[id]=e.type==='checkbox'?e.checked:e.value;});
