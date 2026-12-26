@@ -312,14 +312,14 @@ body{flex-direction:column!important;align-items:center!important}
 <body>
 <canvas id="confetti"></canvas>
 <div class="brand-demo" aria-label="הדגמה: מיתוג הלקוח">
-  <span class="bd-lbl">צבע הלקוח (בהרמוני: הגדרות התהליכים)</span>
-  <div class="bd-seg" role="group" aria-label="צבע הלקוח, מוגדר בהרמוני בהגדרות התהליכים" id="bdSeg">
+  <span class="bd-lbl">צבע הלקוח (בהרמוני: תחזוקה › פרמטרים כלליים › מודולים › תהליכים)</span>
+  <div class="bd-seg" role="group" aria-label="צבע הלקוח, מוגדר בהרמוני: תחזוקה › פרמטרים כלליים › מודולים › תהליכים" id="bdSeg">
     <button type="button" data-b="" aria-pressed="true">סינאל</button>
     <button type="button" data-b="#C8102E" aria-pressed="false">לקוח אדום</button>
     <button type="button" data-b="#1F5C3A" aria-pressed="false">לקוח ירוק</button>
     <button type="button" data-b="#F7B5C4" aria-pressed="false">לקוח ורוד</button>
   </div>
-  <span class="bd-note">הלוגו מגיע מהשדה הקיים של הארגון בהרמוני. הצבע צובע רק את הקו מתחת ללוגו ואת הכפתור הראשי, והטקסט על הכפתור לבן או כחול כהה לפי הניגודיות. בלי צבע: מעבר הצבע של סינאל.</span>
+  <span class="bd-note">הלוגו מהשדה Company LOGO image בהרמוני (פרמטרים כלליים › כללי), אותו לוגו של תפריט הצד. בלי לוגו: שם החברה בכחול כהה. הצבע צובע רק את הקו מתחת ללוגו ואת הכפתור הראשי, והטקסט על הכפתור לבן או כחול כהה, מה שנותן ניגודיות גבוהה יותר. בלי צבע: מעבר הצבע של סינאל.</span>
 </div>
 <div class="phone">
 
@@ -3035,11 +3035,11 @@ function renderDBMappings(){
   var R=document.documentElement;
   function setBrand(hex){
     if(!hex){['--brand-line','--brand-btn','--brand-btn-text'].forEach(function(v){R.style.removeProperty(v);});}
-    else{R.style.setProperty('--brand-line',hex);R.style.setProperty('--brand-btn',hex);R.style.setProperty('--brand-btn-text',(1.05/(lum(hex)+0.05))>=4.5?'#FFFFFF':'#27314A');}
+    else{R.style.setProperty('--brand-line',hex);R.style.setProperty('--brand-btn',hex);R.style.setProperty('--brand-btn-text',(1.05/(lum(hex)+0.05))>=((lum(hex)+0.05)/0.0812)?'#FFFFFF':'#27314A');}
     document.querySelectorAll('#bdSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-b')===(hex||'')?'true':'false');});
   }
   document.querySelectorAll('#bdSeg button').forEach(function(b){b.onclick=function(){setBrand(b.getAttribute('data-b'));};});
-  document.querySelectorAll('.header').forEach(function(h){h.title='הלוגו מהשדה הקיים של הארגון; צבע הקו והכפתור הראשי מהגדרות התהליכים בהרמוני';});
+  document.querySelectorAll('.header').forEach(function(h){h.title='הלוגו מהשדה Company LOGO image (פרמטרים כלליים › כללי), אותו לוגו של תפריט הצד. צבע הקו והכפתור הראשי: תחזוקה › פרמטרים כלליים › מודולים › תהליכים';});
 })();
 </script>
 </body>

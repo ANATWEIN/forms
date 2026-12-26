@@ -646,7 +646,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       + '<input class="sh-in" data-k="name" placeholder="שם הטופס"></div></div>'
       + '<div class="sh-f"><span>כותרת משנה</span><input class="sh-in" data-k="sub" placeholder="משפט קצר שמסביר לעובד מה לעשות"></div>'
       + '<div class="sh-f"><span>זמן משוער</span><div class="sh-row"><input class="sh-in sh-num" data-k="time" type="number" min="1"><span class="sh-mini">דקות</span></div></div>'
-      + '<div class="sh-f"><span>לוגו וצבע הלקוח</span><div class="sh-mini" style="line-height:1.5">מוגדרים בהרמוני ולא בתבנית: הלוגו מהשדה Company LOGO image, והצבע מהגדרות התהליכים. הצבע מופיע רק בקו שמתחת לראש המסך ובכפתור הראשי. אין לוגו: שם החברה. אין צבע: מעבר הצבע של סינאל. בחירה, התקדמות ותגיות תמיד בצבעי סינאל.</div></div>';
+      + '<div class="sh-f"><span>לוגו וצבע הלקוח</span><div class="sh-mini" style="line-height:1.5">מוגדרים בהרמוני ולא בתבנית: הלוגו מהשדה Company LOGO image (פרמטרים כלליים › כללי), והצבע מוגדר בתחזוקה › פרמטרים כלליים › מודולים › תהליכים. הצבע מופיע רק בקו שמתחת לראש המסך ובכפתור הראשי. אין לוגו: שם החברה. אין צבע: מעבר הצבע של סינאל. בחירה, התקדמות ותגיות תמיד בצבעי סינאל.</div></div>';
     body.insertBefore(top, cfg.examples ? body.firstChild.nextSibling : body.firstChild);
 
     var bot = document.createElement('div');
@@ -766,8 +766,8 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       var bc = /^#[0-9a-f]{6}$/i.test(S.brand || '') ? S.brand : '#27314A';
       var rgb = [1, 3, 5].map(function (i) { var v = parseInt(bc.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
       var L = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
-      // צבע הלקוח (מהגדרות התהליכים בהרמוני): רק בקו שמתחת לראש ובכפתור הראשי. בלי צבע: מעבר הצבע של סינאל
-      if (bc !== '#27314A') { ph.style.setProperty('--brand', bc); ph.style.setProperty('--brand-ink', (1.05 / (L + .05)) >= 4.5 ? '#FFFFFF' : '#27314A'); }
+      // צבע הלקוח (בהרמוני: תחזוקה › פרמטרים כלליים › מודולים › תהליכים): רק בקו שמתחת לראש ובכפתור הראשי. בלי צבע: מעבר הצבע של סינאל
+      if (bc !== '#27314A') { ph.style.setProperty('--brand', bc); ph.style.setProperty('--brand-ink', (1.05 / (L + .05)) >= ((L + .05) / .0812) ? '#FFFFFF' : '#27314A'); }
       else { ph.style.removeProperty('--brand'); ph.style.removeProperty('--brand-ink'); }
       var lg = strip.querySelector('.cs-logo');
       if (lg) lg.innerHTML = S.logo ? '<img src="' + S.logo + '" alt="לוגו הלקוח" style="max-height:32px;max-width:160px;display:block">' : '<b>חברת</b>הדגמה';
@@ -1151,7 +1151,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 <!-- ═══════════ תצוגת מילוי ═══════════ -->
 <div class="preview-panel">
   <div class="phone-wrap">
-    <div class="cust-strip" title="הלוגו מהשדה הקיים של הארגון; צבע הקו והכפתור הראשי מהגדרות התהליכים בהרמוני (DL0 R16)"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span></div>
+    <div class="cust-strip" title="הלוגו מהשדה Company LOGO image (פרמטרים כלליים › כללי), אותו לוגו של תפריט הצד. צבע הקו והכפתור הראשי: תחזוקה › פרמטרים כלליים › מודולים › תהליכים (DL0 R16)"><span class="cs-logo" aria-label="לוגו הלקוח"><b>חברת</b>הדגמה</span></div>
     <div class="phone-bar"><span class="pbar-step" id="stepLbl"></span><div class="pbar-dots" id="pbarDots"></div></div>
     <div class="pv-head" id="pvHead"><h1 id="pvName"></h1><p id="pvSub"></p><span class="pv-time" id="pvTime"></span></div>
 
