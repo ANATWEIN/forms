@@ -286,6 +286,8 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 .phone-wrap .tips{gap:16px}
 .phone-wrap .consent-txt{font-size:16px}
 .phone-wrap .field-err{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:#B4430F}
+/* משפט הפתיח מוצג רק בשאלה הראשונה */
+.phone-wrap.not-first .sh-head p{display:none !important}
 /* כלי העורך בלבד: בורר האייקון לא בשימוש בתבנית הזו */
 .sh-ico{display:none !important}
 
@@ -452,7 +454,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       set: function (d) { window.loadForm(d); }
     },
     'template-fund-questions': {
-      flow: true,
+      flow: true, noSig: true,
       ids: { name: 'fName', sub: 'fSub', time: 'fTime', stepCur: 'fStepCur', stepTotal: 'fStepTotal' },
       own: { consent: 'hasCheckOpt', consentText: 'confirmOptText', sig: 'hasSigOpt' },
       hideSec: ['fName', 'hasSigOpt'],
@@ -465,7 +467,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     'template-101': {
       flow: true,
       ids: { btn: 'btnText' },
-      defaults: { name: 'טופס 101', icon: '🪪', sub: 'במקום למלא טופס ארוך – נצלם את הת"ז והספח שלך ונמלא הכל אוטומטית.', time: '4' },
+      defaults: { name: 'טופס 101', icon: '', sub: 'במקום למלא טופס ארוך – נצלם את הת"ז והספח שלך ונמלא הכל אוטומטית.', time: '4' },
       own: { consent: 'hasConfirm', consentText: 'confirmText', sig: 'hasSig' },
       hideSec: ['hasSig', 'fProcess', 'btnText'],
       hideSel: ['.phone > .top-bar', '.phone > .progress'],
@@ -654,7 +656,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       + '<div class="sh-sep"></div>'
       + tog('consent', 'קראתי והבנתי')
       + '<div class="sh-sub" data-show="consent"><input class="sh-in" data-k="consentText"></div>'
-      + tog('sig', 'חתימה דיגיטלית')
+      + (cfg.noSig ? '' : tog('sig', 'חתימה דיגיטלית'))
       + (cfg.fullDoc ? tog('fullDoc', 'צפייה במסמך המלא') : '')
       + '<div class="sh-sep"></div>'
       + '<div class="sh-f"><span>שלב בתהליך</span><div class="sh-row"><input class="sh-in sh-num" data-k="stepCur" type="number" min="1"><span class="sh-mini">מתוך</span><input class="sh-in sh-num" data-k="stepTotal" type="number" min="1"></div></div>'
@@ -672,9 +674,9 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 
     if (foot) {
       foot.innerHTML =
-        '<button type="button" class="sh-fb" data-act="save">💾 שמור</button>'
-        + '<button type="button" class="sh-fb" data-act="saveas">📋 שמור בשם</button>'
-        + '<button type="button" class="sh-fb" data-act="load" style="grid-column:1/-1">📂 טפסים שמורים</button>'
+        '<button type="button" class="sh-fb" data-act="save">שמור</button>'
+        + '<button type="button" class="sh-fb" data-act="saveas">שמור בשם</button>'
+        + '<button type="button" class="sh-fb" data-act="load" style="grid-column:1/-1">טפסים שמורים</button>'
         + '<button type="button" class="sh-fb sh-pub" data-act="publish">פרסם בהרמוני</button>';
       foot.classList.add('sh-foot');
       foot.addEventListener('click', function (e) {
@@ -702,7 +704,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       var k = el.getAttribute('data-k');
       if (el.type === 'checkbox') el.checked = !!S[k]; else el.value = S[k] == null ? '' : S[k];
     });
-    var ico = document.querySelector('.sh-ico'); if (ico) ico.textContent = S.icon || '😀';
+    var ico = document.querySelector('.sh-ico'); if (ico) ico.textContent = S.icon || '';
     var hx = document.querySelector('[data-brandhex]'); if (hx) hx.textContent = (S.brand || '').toUpperCase();
     var ln = document.querySelector('[data-logoname]'); if (ln) ln.textContent = S.logo ? (S.logoName || 'לוגו') : 'אין לוגו: יוצג שם החברה';
     syncShow();
@@ -794,7 +796,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     z('doc').innerHTML = '';
     docIndicator(gate, done);
     z('cons').innerHTML = (!cfg.own && S.consent) ? '<label class="sh-cons"><input type="checkbox"> ' + esc(S.consentText || 'קראתי והבנתי') + '</label>' : '';
-    z('sig').innerHTML = (!cfg.own && S.sig) ? '<div class="sh-sigbox">✍️ חתימה דיגיטלית — לחצו כדי לחתום</div>' : '';
+    z('sig').innerHTML = (!cfg.own && S.sig) ? '<div class="sh-sigbox">חתימה דיגיטלית — לחצו כדי לחתום</div>' : '';
     z('links').innerHTML = '';
     // תחתית בלי תוכן (מסכים שבהם הבחירה היא הפעולה) לא תופסת מקום
     if (pfoot) pfoot.style.display = (pfoot.textContent.trim() || pfoot.querySelector('button,input,canvas')) ? '' : 'none';
@@ -852,7 +854,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     var el = (box ? box : host.parentElement).querySelector(':scope > .sh-docind');
     if (!el) { el = document.createElement('div'); el.className = 'sh-docind'; if (box) box.appendChild(el); else host.parentElement.insertBefore(el, host.nextSibling); }
     el.className = 'sh-docind' + (done ? ' ok' : docWarn ? ' bad' : '') + (box ? ' inbox' : '');
-    el.textContent = done ? '✓ הגעת לסוף המסמך' : docWarn ? '⚠️ יש לקרוא את המסמך עד הסוף לפני שממשיכים' : '↓ יש לגלול עד סוף המסמך';
+    el.textContent = done ? '✓ הגעת לסוף המסמך' : docWarn ? 'יש לקרוא את המסמך עד הסוף לפני שממשיכים' : '↓ יש לגלול עד סוף המסמך';
   }
   // ניסיון להמשיך לפני קריאה מלאה: חוסם ומציג חיווי
   var docWarn = false;
@@ -891,7 +893,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     document.body.appendChild(ov); return ov;
   }
   function saveAs() {
-    var ov = modal('<h3>📋 שמור בשם</h3><input class="sh-in" placeholder="שם הטופס החדש"><div class="sh-row" style="justify-content:flex-end"><button type="button" class="sh-fb" data-x>ביטול</button><button type="button" class="sh-fb sh-pub" style="grid-column:auto" data-ok>שמירה</button></div>');
+    var ov = modal('<h3>שמור בשם</h3><input class="sh-in" placeholder="שם הטופס החדש"><div class="sh-row" style="justify-content:flex-end"><button type="button" class="sh-fb" data-x>ביטול</button><button type="button" class="sh-fb sh-pub" style="grid-column:auto" data-ok>שמירה</button></div>');
     var inp = ov.querySelector('input'); inp.value = (S.name || '') + ' — עותק'; setTimeout(function () { inp.select(); }, 30);
     var ok = function () {
       var n = inp.value.trim(); if (!n) return;
@@ -904,7 +906,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
   function openSaved() {
     var names = [];
     for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(STORE) === 0) names.push(k.slice(STORE.length)); }
-    var ov = modal('<h3>📂 טפסים שמורים</h3><div class="sh-list" style="display:flex;flex-direction:column;gap:6px"></div><button type="button" class="sh-fb" data-x>סגירה</button>');
+    var ov = modal('<h3>טפסים שמורים</h3><div class="sh-list" style="display:flex;flex-direction:column;gap:6px"></div><button type="button" class="sh-fb" data-x>סגירה</button>');
     var list = ov.querySelector('.sh-list');
     if (!names.length) list.innerHTML = '<span class="sh-mini">אין עדיין טפסים שמורים בתבנית הזו.</span>';
     names.sort().forEach(function (n) {
@@ -946,7 +948,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       else { if (oc) S.consent = oc.checked; if (ot && ot.value) S.consentText = ot.value; if (os) S.sig = os.checked; }
       if ($('hasDocBtn')) S.fullDoc = $('hasDocBtn').checked;
     }
-    if (!S.icon && cfg.ids && !cfg.ids.icon) S.icon = { 'template-list': '📋', 'template-highlights': '⭐', 'template-pension': '💰', 'template-fund-questions': '' }[PAGE] || '';
+    if (!S.icon && cfg.ids && !cfg.ids.icon) S.icon = { 'template-list': '', 'template-highlights': '', 'template-pension': '', 'template-fund-questions': '' }[PAGE] || '';
     hideOld();
     buildEditor();
     buildPreview();
@@ -971,7 +973,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 <!-- ═══════════ עורך ═══════════ -->
 <div class="editor-panel">
   <div class="ep-head">
-    <h2>💰 עורך תבנית שאלון קופה</h2>
+    <h2>עורך תבנית שאלון קופה</h2>
     <p>תבנית אחת, מוגדרת פעם לפנסיה, פעם לביטוח מנהלים ופעם לקרן השתלמות. בלי פנייה למסלקה.</p>
     <button type="button" onclick="resetFlow()" style="margin-top:6px;border:none;background:none;color:var(--accent);font:inherit;font-size:11px;cursor:pointer;padding:0;">↺ הרצה מחדש של הזרימה</button>
   </div>
@@ -980,7 +982,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     <div class="ep-sec">
       <label>כותרת ופתיח</label>
       <div class="field-group"><label>שם הטופס</label><input id="fName" value="פנסיה"></div>
-      <div class="field-group" style="margin-top:6px;"><label>כותרת משנה</label><textarea id="fSub" rows="2">כמה שאלות קצרות, כדי שההפרשות לפנסיה ייכנסו לקרן הנכונה מהמועד הנכון.</textarea></div>
+      <div class="field-group" style="margin-top:6px;"><label>כותרת משנה</label><textarea id="fSub" rows="2">כמה שאלות קצרות, כדי שההפרשות לפנסיה ייכנסו לקופה הנכונה מהמועד הנכון.</textarea></div>
       <div class="field-group" style="margin-top:6px;"><label>זמן משוער (דקות)</label><input id="fTime" value="2" style="width:80px;"></div>
       <div style="display:none"><input id="fStepCur" type="number" value="4"><input id="fStepTotal" type="number" value="6"></div>
     </div>
@@ -991,9 +993,9 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
       <label>סוג הקופה בטופס הזה</label>
       <div class="field-group">
         <select id="prodMode">
-          <option value="pension" selected>🛡️ קרן פנסיה</option>
-          <option value="managers">💼 ביטוח מנהלים</option>
-          <option value="study">🎓 קרן השתלמות</option>
+          <option value="pension" selected>קרן פנסיה</option>
+          <option value="managers">ביטוח מנהלים</option>
+          <option value="study">קרן השתלמות</option>
         </select>
       </div>
       <div class="ed-hint" style="margin:6px 0 4px;">בתהליך הקליטה מוסיפים את התבנית פעם לכל קופה. מוצגות רק ההגדרות של הקופה שנבחרה.</div>
@@ -1018,22 +1020,22 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 
     <!-- פנסיה -->
     <div class="ep-sec" id="secPension">
-      <label>🛡️ פנסיה</label>
+      <label>פנסיה</label>
       <div class="step-card">
         <div class="field-group"><label>שאלה</label><input id="pQ" value="יש לך כיום קרן פנסיה פעילה?"></div>
+        <label class="ed-tog" id="showRatesTog" style="margin:6px 0;"><span><b>להציג לעובד/ת את שיעורי ההפקדה</b><br><span class="ed-hint">כבוי: השיעורים נשמרים להגדרת ההפרשה, אבל לא מוצגים לעובד/ת, לא במסך קופת ברירת המחדל ולא בטופס הסופי</span></span><input type="checkbox" id="showRates" checked></label>
         <div class="ed-row">
           <div class="field-group"><label>הפקדת עובד</label><input id="pEmp" value="6%"></div>
           <div class="field-group"><label>הפקדת מעסיק</label><input id="pEmpr" value="6.5%"></div>
           <div class="field-group"><label>פיצויים</label><input id="pSev" value="8.33%"></div>
         </div>
-        <div class="field-group"><label>קופת ברירת המחדל — מרשימת הקופות של החברה</label><select id="pDefault" data-type="pension" data-def="מנורה מבטחים פנסיה"></select></div>
-        <div class="ed-hint">"ללא" = האפשרות "קופת ברירת המחדל" לא תוצג בפנסיה.</div>
+        <div class="field-group"><label>קופת ברירת המחדל</label><div class="def-ro" id="pDefaultRo"></div><input type="hidden" id="pDefault" data-type="pension"></div>
       </div>
     </div>
 
     <!-- ביטוח מנהלים -->
     <div class="ep-sec" id="secManagers">
-      <label>💼 ביטוח מנהלים</label>
+      <label>ביטוח מנהלים</label>
       <div class="step-card">
         <div class="field-group"><label>שאלה</label><input id="bQ" value="יש לך כיום פוליסת ביטוח מנהלים פעילה?"></div>
         <div class="ed-row">
@@ -1042,21 +1044,19 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
           <div class="field-group"><label>פיצויים</label><input id="bSev" value="8.33%"></div>
         </div>
         <div class="field-group"><label>מתוך הפקדת המעסיק — אובדן כושר עבודה</label><input id="bDis" value="עד 2.5%"></div>
-        <div class="field-group"><label>פוליסת ברירת המחדל — מרשימת הקופות של החברה</label><select id="bDefault" data-type="managers"></select></div>
-        <div class="ed-hint">"ללא" = האפשרות "ברירת המחדל" לא תוצג בביטוח מנהלים.</div>
+        <div class="field-group"><label>פוליסת ברירת המחדל</label><div class="def-ro" id="bDefaultRo"></div><input type="hidden" id="bDefault" data-type="managers"></div>
       </div>
     </div>
 
     <div class="ep-sec" id="secStudy">
-      <label>🎓 קרן השתלמות</label>
+      <label>קרן השתלמות</label>
       <div class="step-card">
         <div class="field-group"><label>שאלה</label><input id="sQ" value="יש לך כיום קרן השתלמות פעילה?"></div>
         <div class="ed-row">
           <div class="field-group"><label>הפקדת עובד</label><input id="sEmp" value="2.5%"></div>
           <div class="field-group"><label>הפקדת מעסיק</label><input id="sEmpr" value="7.5%"></div>
         </div>
-        <div class="field-group"><label>קופת ברירת המחדל — מרשימת הקופות של החברה</label><select id="sDefault" data-type="study"></select></div>
-        <div class="ed-hint">"ללא" = האפשרות "קופת ברירת המחדל" לא תוצג בקרן ההשתלמות.</div>
+        <div class="field-group"><label>קופת ברירת המחדל</label><div class="def-ro" id="sDefaultRo"></div><input type="hidden" id="sDefault" data-type="study"></div>
       </div>
 
     </div>
@@ -1066,21 +1066,23 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
     <div class="divider"></div>
 
     <div class="ep-sec">
-      <label>📎 המסמך מהסוכן (המשך עם המוצר הקיים)</label>
+      <label>המסמך מהסוכן (המשך עם המוצר הקיים)</label>
       <div class="step-card">
         <div class="field-group"><label>שם המסמך</label><input id="kDoc" value="טופס קוביות"></div>
         <div class="field-group"><label>הסבר לעובד/ת</label><textarea id="kInfo" rows="3">את {שם המסמך} מקבלים מהסוכן או מחברת הביטוח שלך. בעזרתו נפקיד ישירות לקופה הקיימת, בלי לפתוח חשבון חדש.</textarea></div>
-        <label class="ed-tog"><span>לבקש את פרטי הסוכן (שם וטלפון)</span><input type="checkbox" id="kAgent" checked></label>
         <div class="field-group"><label>ימים להעלאת הטופס</label><input id="kDays" type="number" min="1" max="90" value="14" style="width:80px;"></div>
       </div>
     </div>
 
     <div class="ep-sec">
-      <label>🤝 מנהל ההסדר</label>
+      <label>מנהל ההסדר</label>
       <div class="step-card">
-        <label class="ed-tog"><span><b>שיוך אוטומטי למנהל ההסדר</b><br><span class="ed-hint">כשהתשובה "לא" או "לא יודע/ת" — העובד/ת משויך/ת למנהל ההסדר בלי שאלות ובלי בחירה</span></span><input type="checkbox" id="mAuto"></label>
+        <div class="field-group"><label>עובד/ת בלי קופה ("לא" או "לא יודע/ת")</label><select id="mPath"><option value="manager" selected>מנהל ההסדר</option><option value="default">קופת ברירת המחדל</option></select></div>
+        <div class="ed-warn" id="mPathNote" style="display:none;">"לא" עובר ישר למסך קופת ברירת המחדל. "לא יודע/ת" מציע "אבדוק בעצמי" או "להצטרף לקופת ברירת המחדל", ובמועד בלי החלטה העובד/ת מצורף/ת לקופה. אין מנהל הסדר ואין מכתב.</div>
+        <div class="ed-warn" id="mPathWarn" style="display:none;">לסוג הקופה הזה לא הוגדרה קופת ברירת מחדל ב"קופות" בהרמוני. העובד/ת יעבור/תעבור למנהל ההסדר.</div>
+        <label class="ed-tog" id="mAutoRow"><span><b>שיוך אוטומטי למנהל ההסדר</b><br><span class="ed-hint">כשהתשובה "לא" או "לא יודע/ת" — העובד/ת משויך/ת למנהל ההסדר בלי שאלות ובלי בחירה</span></span><input type="checkbox" id="mAuto"></label>
         <div class="ed-warn" id="mAutoWarn" style="display:none;">כדי להפעיל שיוך אוטומטי צריך להגדיר מנהל הסדר.</div>
-        <div class="ed-hint" style="background:#F8F8F6;border-radius:8px;padding:7px 10px;">בהרמוני הפרמטר, פרטי מנהל ההסדר ורשימת הקופות של החברה נשלפים מהגדרות החברה. הערכים כאן להדגמה.</div>
+        <div class="ed-hint" style="background:#F8F8F6;border-radius:8px;padding:7px 10px;">מנהל ההסדר והמכתב מוגדרים כאן, בתבנית. רשימת הקופות וקופת ברירת המחדל מגיעות מהרמוני.</div>
         <div class="ed-row">
           <div class="field-group"><label>שם (חובה)</label><input id="mName" value="שירן לוי"></div>
           <div class="field-group"><label>חברה</label><input id="mCompany" value="סוכנות ההסדר"></div>
@@ -1089,24 +1091,38 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
           <div class="field-group"><label>טלפון</label><input id="mPhone" value="03-0000000"></div>
           <div class="field-group"><label>דוא״ל</label><input id="mEmail" value="pension@example.co.il"></div>
         </div>
+        
         <div class="field-group"><label>יצירת קשר תוך (ימי עסקים)</label><input id="mSla" type="number" min="1" max="30" value="3" style="width:80px;"></div>
-        <div class="field-group"><label>מה מנהל ההסדר עושה</label><textarea id="mResp" rows="3">מנהל ההסדר ייצור איתך קשר, יתאים לך קרן ומסלול, ויעביר את טופס הקוביות ישירות לחברה ולמחלקת השכר. אין צורך להעלות דבר.</textarea></div>
+        <div class="field-group"><label>מה מנהל ההסדר עושה</label><textarea id="mResp" rows="3">מנהל ההסדר ייצור איתך קשר, יתאים לך קופה ומסלול, ויעביר את טופס הקוביות ישירות לחברה ולמחלקת השכר. אין צורך להעלות דבר.</textarea></div>
+      </div>
+    </div>
+
+    <div class="ep-sec" id="secLetter">
+      <label>המכתב לחברת ההסדר</label>
+      <div class="step-card">
+        <div class="ed-hint" style="margin-bottom:8px;">כשהעובד/ת בוחר/ת במנהל ההסדר ומאשר/ת להעביר את הפרטים, המכתב נשלח אוטומטית עם השליחה: לדוא״ל של מנהל ההסדר, העובד/ת במכותבים ועותק לחשב/ת השכר.</div>
+        <div class="ed-row">
+          <div class="field-group"><label>חשב/ת השכר (חתימה במכתב)</label><input id="payName" value="מיכל אברהם"></div>
+          <div class="field-group"><label>דוא״ל חשב/ת השכר (עותק ותשובות)</label><input id="payEmail" value="payroll@example.co.il"></div>
+        </div>
+        <div class="field-group"><label>נייר המכתבים</label>
+          <div id="lhBox" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"></div>
+          <div class="ed-hint">קובץ Word (.docx) עם ראש ותחתית. בלי קובץ: דף לבן עם שם החברה בראש.</div>
+        </div>
+        <button type="button" class="ed-btn-sec" style="border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;" onclick="showLetter()">תצוגה מקדימה של המכתב</button>
       </div>
     </div>
 
     <div class="ep-sec">
-      <label>❔ "לא יודע/ת" — אפשרויות לעובד/ת</label>
+      <label>"לא יודע/ת" — אפשרויות לעובד/ת</label>
       <div class="step-card">
         <label class="ed-tog"><span>מנהל ההסדר יבדוק בשבילי (מומלץ)</span><input type="checkbox" id="uMgr" checked></label>
         <label class="ed-tog"><span>אבדוק בעצמי ואחזור עם תשובה</span><input type="checkbox" id="uSelf" checked></label>
-        <label class="ed-tog"><span>להצטרף לקופת ברירת המחדל</span><input type="checkbox" id="uDefault" checked></label>
-        <div class="ed-warn" id="uAutoWarn" style="display:none;">השיוך האוטומטי למנהל ההסדר פעיל — האפשרויות האלה לא מוצגות לעובד/ת.</div>
+        <div class="ed-warn" id="uAutoWarn" style="display:none;">במסלול שנבחר למעלה ("שיוך אוטומטי" או "קופת ברירת המחדל") המסך הזה לא מוצג לעובד/ת.</div>
         <div class="ed-warn" id="uWarn" style="display:none;">לא נבחרה אף אפשרות — יוצג רק "מנהל ההסדר יבדוק בשבילי".</div>
         <div class="ed-row">
           <div class="field-group"><label>ימים להחלטה</label><input id="uDays" type="number" min="1" max="90" value="30"></div>
-          <div class="field-group"><label>אם אין החלטה במועד</label>
-            <select id="uFallback"><option value="manager" selected>העברה למנהל ההסדר</option><option value="default">שיוך לקופת ברירת המחדל</option></select>
-          </div>
+          <div class="field-group"><label>אם אין החלטה במועד</label><div class="ed-hint" style="padding-top:8px;">העברה למנהל ההסדר</div><input type="hidden" id="uFallback" value="manager"></div>
         </div>
       </div>
     </div>
@@ -1123,7 +1139,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 
     <div class="ep-sec">
       <label>אישור סיום</label>
-      <label class="ed-tog" style="margin-bottom:6px;"><span>חתימה דיגיטלית</span><input type="checkbox" id="hasSigOpt" checked></label>
+      <label class="ed-tog" style="margin-bottom:6px;"><span>חתימה דיגיטלית</span><input type="checkbox" id="hasSigOpt"></label>
       <label class="ed-tog"><span>צ'קבוקס "קראתי והבנתי"</span><input type="checkbox" id="hasCheckOpt"></label>
       <input class="ep-inp" id="confirmOptText" value="קראתי והבנתי" style="margin-top:6px;">
     </div>
@@ -1171,7 +1187,7 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
 
 <script>
 /* אייקוני Lucide בקו (DL0) */
-var LUC={"shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>", "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\"/><path d=\"M10 6h4\"/><path d=\"M10 10h4\"/><path d=\"M10 14h4\"/><path d=\"M10 18h4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>"};
+var LUC={"shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>", "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "scan-line": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>", "phone": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "building-2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\"/><path d=\"M10 6h4\"/><path d=\"M10 10h4\"/><path d=\"M10 14h4\"/><path d=\"M10 18h4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>"};
 function ic(n,s){return '<svg class="lu" aria-hidden="true" width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+LUC[n]+'</svg>';}
 function $(id){return document.getElementById(id);}
 function v(id){var e=$(id);return e?String(e.value):'';}
@@ -1179,14 +1195,22 @@ function chk(id){var e=$(id);return !!(e&&e.checked);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function ddmmyyyy(d){function z(n){return (n<10?'0':'')+n;}return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear();}
 function addDays(n){var d=new Date();d.setDate(d.getDate()+(parseInt(n,10)||0));return ddmmyyyy(d);}
+/* ה9 R3, R4: מתי תגיע התזכורת. טופס קוביות: 3 ימים לפני ובמועד. אבדוק בעצמי: 7 ימים לפני */
+function remindBox(days,before,onDue){
+  var n=parseInt(days,10)||0,parts=[];
+  if(n>before)parts.push(addDays(n-before));
+  if(onDue)parts.push(addDays(n));
+  if(!parts.length)return '';
+  return '<div class="note-box" style="margin:0 0 14px">'+ic('bell')+'<span>נזכיר לך ב-'+parts.join(' וב-')+'.</span></div>';
+}
 var tt=null;
 function toast(m){var t=$('toastEl');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show');},2500);}
 
 /* ── הגדרות מוצר ── */
 var PROD={
-  pension:{label:'פנסיה',the:'קרן הפנסיה',active:'קרן פנסיה פעילה',pick:'קרן',payslip:'"קרן פנסיה"',icon:ic('shield'),color:'#27314A',demoFund:'הראל פנסיה'},
+  pension:{label:'פנסיה',the:'קרן הפנסיה',active:'קרן פנסיה פעילה',pick:'קופה',payslip:'"קרן פנסיה"',icon:ic('shield'),color:'#27314A',demoFund:'הראל פנסיה'},
   managers:{label:'ביטוח מנהלים',the:'פוליסת ביטוח המנהלים',active:'פוליסת ביטוח מנהלים פעילה',pick:'פוליסה',payslip:'"ביטוח מנהלים"',icon:ic('briefcase'),color:'#27314A',demoFund:'מגדל ביטוח מנהלים'},
-  study:{label:'קרן השתלמות',the:'קרן ההשתלמות',active:'קרן השתלמות פעילה',pick:'קרן',payslip:'"קרן השתלמות"',icon:ic('graduation-cap'),color:'#27314A',demoFund:'אלטשולר שחם השתלמות'}
+  study:{label:'קרן השתלמות',the:'קרן ההשתלמות',active:'קרן השתלמות פעילה',pick:'קופה',payslip:'"קרן השתלמות"',icon:ic('graduation-cap'),color:'#27314A',demoFund:'אלטשולר שחם השתלמות'}
 };
 
 /* ── מצב הזרימה ── */
@@ -1199,17 +1223,19 @@ function flowKey(){return getProds().join();}
 function getProds(){return [v('prodMode')||'pension'];}
 var PRE={pension:'p',managers:'b',study:'s'};
 function docName(){return v('kDoc')||'טופס קוביות';}
-/* רשימת הקופות של החברה — בהרמוני מהגדרות החברה (ה10). כאן ערכי הדגמה. */
+/* רשימת הקופות של החברה — בהרמוני מהפרמטרים הכלליים (ה10). כאן ערכי הדגמה. */
 var COMPANY_FUNDS=[
-  {name:'מנורה מבטחים פנסיה',type:'pension'},{name:'הראל פנסיה',type:'pension'},
+  {name:'מנורה מבטחים פנסיה',type:'pension',def:true},{name:'הראל פנסיה',type:'pension'},
   {name:'מגדל ביטוח מנהלים',type:'managers'},{name:'כלל ביטוח מנהלים',type:'managers'},
   {name:'אלטשולר שחם השתלמות',type:'study'},{name:'מיטב השתלמות',type:'study'}
 ];
 ['pDefault','bDefault','sDefault'].forEach(function(id){
-  var sel=$(id);if(!sel)return;
-  sel.innerHTML='<option value="">ללא</option>'+COMPANY_FUNDS.filter(function(f){return f.type===sel.getAttribute('data-type');})
-    .map(function(f){return '<option>'+esc(f.name)+'</option>';}).join('');
-  sel.value=sel.getAttribute('data-def')||'';
+  /* קופת ברירת המחדל לסוג מהפרמטרים הכלליים (ה10 R3), לקריאה בלבד בתבנית */
+  var inp=$(id);if(!inp)return;
+  var f=COMPANY_FUNDS.filter(function(x){return x.type===inp.getAttribute('data-type')&&x.def;})[0];
+  inp.value=f?f.name:'';
+  var ro=$(id+'Ro');
+  if(ro)ro.innerHTML=f?'<b>'+esc(f.name)+'</b><span>מהפרמטרים הכלליים</span>':'<b>לא הוגדרה בפרמטרים הכלליים</b><span>האפשרות "להצטרף לקופת ברירת המחדל" לא תוצג לעובד/ת</span>';
 });
 function A(p){return ANS[p]||(ANS[p]={auto:false,has:null,choice:null,file:null,later:false,fund:'',policy:'',agentName:'',agentPhone:'',mgrConsent:false,viaUnsure:false});}
 function cur(){return st.prods[st.i];}
@@ -1224,6 +1250,7 @@ function rates(p){
 }
 /* מועד תחילת ההפרשה לא מחושב בטופס (שלב 1): חשב/ת השכר מגדיר/ה אותו בהרמוני שכר אחרי אישור השלב */
 function fallbackText(p){
+  if(typeof dfPath==='function'&&dfPath(p))return 'תצורף/י לקופת ברירת המחדל: '+defaultName(p);
   return (v('uFallback')==='default'&&defaultName(p))
     ?'שיוך לקופת ברירת המחדל: '+defaultName(p)
     :'מנהל ההסדר ייצור קשר להשלמת הבחירה';
@@ -1234,17 +1261,22 @@ function showScreen(id){
   document.querySelectorAll('.flow-screen').forEach(function(s){s.classList.remove('active');});
   $(id).classList.add('active');
   $('backstage').classList.remove('show');
+  markFirst();
 }
 function go(view){st.hist.push({i:st.i,view:st.view});st.view=view;renderFlow();}
 function back(){var h=st.hist.pop();if(!h)return;st.i=h.i;st.view=h.view;renderFlow();}
 function answer(x){
-  var a=A(cur());a.has=x;a.viaUnsure=false;a.auto=false;
+  var a=A(cur());a.has=x;a.viaUnsure=false;a.auto=false;a.fromExisting=false;
   /* פרמטר חברה: "לא" / "לא יודע/ת" → שיוך ישיר למנהל ההסדר, בלי בחירה */
+  if(x==='no'&&v('mPath')==='default'&&defaultName(cur())){a.choice='default';a.auto=true;a.viaUnsure=(x==='unsure');go('def');return;}
   if(x!=='yes'&&chk('mAuto')){a.choice='manager';a.auto=true;a.viaUnsure=(x==='unsure');go('manager');return;}
   if(x==='yes')go('cont');
   else if(x==='no'){a.choice='manager';go('manager');}
   else go('unsure');
 }
+/* ה2 R2: בחברה שבחרה קופת ברירת מחדל, "לא" במסך "להמשיך עם הקיים?" מצרף לקופת ברירת המחדל */
+function dfPath(p){return v('mPath')==='default'&&!!defaultName(p);}
+function joinDefault(fromUnsure){var a=A(cur());a.choice='default';a.auto=true;a.viaUnsure=!!fromUnsure;a.fromExisting=!fromUnsure;go('def');}
 function choose(c,viaUnsure){
   var a=A(cur());a.choice=c;a.auto=false;if(viaUnsure)a.viaUnsure=true;
   if(c==='manager'){a.later=false;a.saved=false;} /* ה3 R10: M4 אחרי שמירה מבטל את הסימון "חסר" */
@@ -1253,7 +1285,8 @@ function choose(c,viaUnsure){
 function stepDone(choice){
   if(choice)A(cur()).choice=choice;
   if(st.i<st.prods.length-1){st.hist.push({i:st.i,view:st.view});st.i++;st.view='q';renderFlow();}
-  else goSign();
+  /* אין מסך "סיכום ואישור" ואין חתימה: מהמסך האחרון עוברים ישר לטופס שנשמר בתיק */
+  else {flowState.confirmType='none';flowState.signatureImg=null;finishCase();}
 }
 
 /* ── קבצים ── */
@@ -1263,17 +1296,40 @@ function onFile(inp){
   var okType=/^image\//.test(f.type)||f.type==='application/pdf';
   if(!okType||f.size>10*1024*1024){a.uploadErr=true;renderFlow();return;}
   a.uploadErr=false;a.file=f.name;a.later=false;
-  /* נקודת אינטגרציה: פענוח OCR של טופס הקוביות. כאן ערכי הדגמה. */
-  a.fund=PROD[cur()].demoFund;a.policy='•••• '+(1000+Math.floor(Math.random()*9000));
+  /* שלב ראשון: העובד/ת ממלא/ת את שם הקופה ומספר הפוליסה. OCR שממלא אותם מראש: שלב מאוחר (R2). */
+  a.fund='';a.policy='';
   renderFlow();
 }
-function clearFile(){var a=A(cur());a.file=null;a.fund='';a.policy='';renderFlow();}
+function clearFile(){var a=A(cur());a.file=null;a.fund='';a.policy='';a.approved=false;renderFlow();}
 function toggleLater(){var a=A(cur());a.later=!a.later;if(a.later&&!a.laterDate)a.laterDate=addDays(v('kDays'));renderFlow();}
 /* ה3 R8: שמירה בלי קובץ — השלב לא נשלח, לא עוברים לסיכום */
+function saveHere(){var a=A(cur());a.saved=true;st.resumed=false;renderFlow();toast('השלב נשמר. בתהליך עצמו נפתח עכשיו השלב הבא של העובד/ת');}
 function saveLater(){var a=A(cur());a.saved=true;st.resumed=false;st.hist.push({i:st.i,view:st.view});st.view='pending';renderFlow();}
 /* ה3 R10: "להעלות: {שם המסמך}" חוזר ישר למסך ההעלאה, עם מה שנשמר */
 function resumeUpload(){st.resumed=true;st.view='upload';renderFlow();}
+/* ה4 R8: סירוב להעביר פרטים מחזיר לשאלה הראשונה, בלי לשמור החלטה; כל האפשרויות נשארות */
+function declineMgr(){var a=A(cur());a.mgrConsent=false;a.choice=null;a.viaUnsure=false;a.auto=false;st.hist.push({i:st.i,view:st.view});st.view='q';renderFlow();}
 function toggleMgr(){var a=A(cur());a.mgrConsent=!a.mgrConsent;renderFlow();}
+/* המשך עם הקיים: מסיימים ממסך ההעלאה, בלי מסך סיכום ובלי חתימה */
+function finishUpload(){
+  if(st.i<st.prods.length-1){stepDone();return;}
+  var p=cur(),a=A(p),L=PROD[p].label;a.approved=true;renderFlow();
+  var items=[L+': '+docName()+' נשמר במסמכי העובד/ת, וחשב/ת השכר קיבל/ה התראה',L+': כשהשלב יאושר בהרמוני, תיפתח לחשב/ת השכר משימה להגדיר את ההפרשה בהרמוני שכר','עודכן הסטטוס בתיק הקליטה'];
+  var list=$('notifyList');list.innerHTML='';
+  items.forEach(function(t){var r=document.createElement('div');r.className='notify-item';r.innerHTML='<div class="notify-dot">✓</div><div>'+esc(t)+'</div>';list.appendChild(r);});
+  $('backstage').classList.add('show');
+}
+/* הטופס המסכם של המשך עם הקיים: מוצג במסך ההעלאה. בלי שורת קרן ובלי חתימה */
+function buildPdoc(p){
+  var P=PROD[p],a=A(p),s=status(p);
+  if(!a.ref)a.ref=({pension:'PEN-',managers:'MGR-',study:'STD-'}[p])+new Date().getFullYear()+'-'+Math.floor(100000+Math.random()*900000);
+  var foot=a.approved?'<div><div style="font-size:12px;color:var(--green);">✓ אושר על ידי העובד/ת</div><div class="pdoc-sign-l">'+ddmmyyyy(new Date())+'</div></div>':'';
+  return '<div class="pdoc"><div class="pdoc-head" style="background:'+P.color+'"><div class="pdoc-title">'+P.icon+' '+P.label+' — הצהרה ובחירה</div><div class="pdoc-meta">אסמכתא '+a.ref+'</div></div>'
+    +'<div class="pdoc-body"><div><div class="pdoc-sec">פרטי העובד/ת</div>'+empFieldsCfg.map(function(f){return row(f.label,empVal(f.dbField));}).join('')+'</div>'
+    +'<div><div class="pdoc-sec">הבחירה</div>'+row('החלטה',decision(p))+row('סטטוס',s[0])+'</div>'
+    +'<div class="pdoc-rates"'+(chk('showRates')?'':' style="display:none"')+'><div class="pdoc-sec">שיעורי הפקדה</div>'+rates(p).map(function(x){return row(x[0],x[1]);}).join('')+'</div>'+'</div>'
+    +'<div class="pdoc-sign"><div style="font-size:10px;color:var(--text3);max-width:150px;line-height:1.4;">נשמר בתיק העובד/ת ונשלח למחלקת השכר.</div>'+foot+'</div></div>';
+}
 
 /* ── בניית המסך הנוכחי ── */
 function ynBtn(k,label,a){return '<button class="yn-btn'+(a.has===k?' sel':'')+'" onclick="answer(\''+k+'\')">'+esc(label)+'</button>';}
@@ -1290,33 +1346,42 @@ function renderFlow(){
 
   else if(V==='cont'){
     h+='<div class="fs-title">להמשיך עם '+P.the+' הקיימת?</div>'
-      +'<div class="fs-sub">אפשר להמשיך עם המוצר שכבר יש לך, או לקבל הצעה מותאמת דרך מנהל ההסדר של הארגון.</div>'
+      +'<div class="fs-sub">'+(dfPath(p)?'אפשר להמשיך עם המוצר שכבר יש לך, או להצטרף לקופה שהארגון בחר: '+esc(defaultName(p))+'.':'אפשר להמשיך עם המוצר שכבר יש לך, או לקבל הצעה מותאמת דרך מנהל ההסדר של הארגון.')+'</div>'
       +'<div class="yn-btns">'
       +'<button class="yn-btn'+(a.choice==='continue'?' sel':'')+'" onclick="choose(\'continue\')">כן, להמשיך עם הקיים</button>'
-      +'<button class="yn-btn'+(a.choice==='manager'?' sel':'')+'" onclick="choose(\'manager\')">לא, אשמח להצעה ממנהל ההסדר</button></div>';
+      +(dfPath(p)
+        ?'<button class="yn-btn'+(a.choice==='default'?' sel':'')+'" onclick="joinDefault()">לא, להצטרף לקופת ברירת המחדל</button></div>'
+        :'<button class="yn-btn'+(a.choice==='manager'?' sel':'')+'" onclick="choose(\'manager\')">לא, אשמח להצעה ממנהל ההסדר</button></div>');
   }
 
   else if(V==='upload'){
     h+='<div class="fs-title">העלאת '+esc(docName())+'</div><div class="info-card">'+esc(v('kInfo').replace(/\{שם המסמך\}/g,docName()))+'</div>';
     if(a.file){
-      h+='<div class="file-chip">'+ic('file-text')+'<span class="fn">'+esc(a.file)+'</span><button onclick="clearFile()">החלפה</button></div>'
-        +'<div class="extract"><div class="extract-h">'+ic('scan-line',16)+' זוהה מהטופס — אפשר לתקן</div><div class="mini-fields" style="margin:0">'
-        +'<div><label>שם הקופה</label><input value="'+esc(a.fund)+'" oninput="A(cur()).fund=this.value"></div>'
-        +'<div><label>מספר פוליסה / חשבון</label><input value="'+esc(a.policy)+'" oninput="A(cur()).policy=this.value"></div></div></div>';
+      /* המשך עם הקיים: אחרי ההעלאה אין שדות קופה ופוליסה (אין OCR). הסיכום מוצג כאן, בלי חתימה ובלי שורת קרן */
+      h+=(a.approved?'<div class="done-banner" style="margin-bottom:14px">'+ic('check',18)+' הטופס נשמר בתיק שלך</div>':'')
+        +'<div class="file-chip">'+ic('file-text')+'<span class="fn">'+esc(a.file)+'</span>'+(a.approved?'':'<button onclick="clearFile()">החלפה</button>')+'</div>'
+        +buildPdoc(p)
+        +'<div class="note-box" style="margin:0 0 16px;">'+ic('info')+'<span>מחלקת השכר תעדכן אותך מתי תתחיל ההפרשה.</span></div>';
     } else {
       h+='<label class="upload-box"><input type="file" accept=".pdf,image/*" style="display:none" onchange="onFile(this)"><b>'+ic('camera')+' צילום או העלאת קובץ</b><span>PDF או תמונה, עד 10MB</span></label>'
         +(a.uploadErr?'<div class="note-box act" style="margin:-2px 0 12px;">'+ic('triangle-alert')+'<span>ההעלאה לא הצליחה. נסו שוב, או העלו קובץ PDF או תמונה עד 10MB.</span></div>':'');
       /* M3 מוצג תמיד כשלא הועלה קובץ (ה3 R5). התאריך נקבע בסימון הראשון ולא משתנה */
       h+='<div class="consent-row'+(a.later?' checked':'')+'" onclick="toggleLater()"><div class="consent-box">'+ic('check',14)+'</div><div class="consent-txt">עדיין אין לי את הטופס. אעלה אותו עד <b>'+(a.laterDate||addDays(v('kDays')))+'</b>, ותישלח אליי תזכורת.</div></div>';
+      /* עדיין אין טופס: ההשהיה מוצגת במסך ההעלאה, בלי מסך נפרד */
+      if(a.later){var dl0=a.laterDate||addDays(v('kDays'));
+        h+=(a.saved?'<div class="fs-title">השלב נשמר</div>':'')
+          +'<div class="note-box act" style="margin:0 0 14px">'+ic('triangle-alert')+'<span><b>מושהה · חסר '+esc(docName())+' עד '+dl0+'</b></span></div>'
+          +'<div class="fs-sub">כמעט סיימת. נשאר להעלות את '+esc(docName())+' עד '+dl0+'. עד אז התהליך לא מסתיים.</div>'
+          +remindBox(v('kDays'),3,true);}
     }
-    if(chk('kAgent'))
-      h+='<div class="mini-h">פרטי הסוכן <span style="font-weight:400;color:var(--text3);font-size:11px;">(לא חובה)</span></div><div class="mini-fields">'
-        +'<div><label>שם הסוכן</label><input value="'+esc(a.agentName)+'" oninput="A(cur()).agentName=this.value"></div>'
-        +'<div><label>טלפון</label><input value="'+esc(a.agentPhone)+'" inputmode="tel" placeholder="9 או 10 ספרות" onchange="A(cur()).agentPhone=this.value;renderFlow()"'+(phoneBad(a)?' aria-invalid="true" style="border-color:#B4430F"':'')+'>'
-        +(phoneBad(a)?'<div class="field-err">'+ic('triangle-alert',16)+' מספר טלפון של 9 או 10 ספרות</div>':'')+'</div></div>';
     var saveOnly=!a.file&&a.later;
-    h+='<div class="phone-footer"><button class="action-btn"'+((a.file||a.later)&&!phoneBad(a)?'':' disabled')+' onclick="'+(saveOnly?'saveLater()':'stepDone()')+'">'+(saveOnly?'שמירה ומעבר לשלב הבא':'המשך')+'</button></div>'
-      +'<span class="text-link" onclick="choose(\'manager\')">אין לי סוכן — מנהל ההסדר יטפל בזה בשבילי</span>';
+    if(a.file&&a.approved)
+      h+='<div class="phone-footer"><button class="action-btn" onclick="doneNext()">'+(hasNextStep()?'לשלב הבא':'סיום')+'</button></div>'
+        +'<span class="pq-back" onclick="resetFlow()">↺ הרצה מחדש של הזרימה</span>';
+    else
+      h+='<div class="phone-footer"><button class="action-btn"'+((a.file||a.later)?'':' disabled')+' onclick="'+(saveOnly?'saveHere()':'finishUpload()')+'">'+(saveOnly?'לשלב הבא בתהליך':'אישור וסיום')+'</button></div>'
+        +(saveOnly&&a.saved?'<span class="pq-back" onclick="resetFlow()">↺ הרצה מחדש של הזרימה</span>':'')
+        ;
   }
 
   else if(V==='pending'){
@@ -1325,22 +1390,23 @@ function renderFlow(){
     h+='<div class="fs-title">השלב נשמר</div>'
       +'<div class="note-box act" style="margin:0 0 14px">'+ic('triangle-alert')+'<span><b>מושהה · חסר '+esc(docName())+' עד '+dl+'</b></span></div>'
       +'<div class="fs-sub">כמעט סיימת. נשאר להעלות את '+esc(docName())+' עד '+dl+'. עד אז התהליך לא מסתיים.</div>'
-      +'<div class="phone-footer"><button class="action-btn" onclick="toast(\'בתהליך עצמו נפתח עכשיו השלב הבא של העובד/ת\')">לשלב הבא בתהליך</button></div>';
+      +remindBox(v('kDays'),3,true)
+      +'<div class="phone-footer"><button class="action-btn" onclick="toast(\'בתהליך עצמו נפתח עכשיו השלב הבא של העובד/ת\')">לשלב הבא בתהליך</button></div>'
+      +'<span class="pq-back" onclick="resetFlow()">↺ הרצה מחדש של הזרימה</span>';
   }
 
   else if(V==='manager'&&!v('mName').trim()){
     /* לא הוגדר מנהל הסדר לחברה (ה4, מצב ריק) */
     h+='<div class="fs-title">נשלים את הבחירה איתך</div>'
       +'<div class="info-card">נציג/ת משאבי אנוש ייצור/תיצור איתך קשר להשלמת הבחירה.</div>'
-      +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'hr\')">המשך</button></div>'
-      +'<span class="text-link" onclick="choose(\'continue\')">יש לי סוכן משלי — אעלה '+esc(docName())+'</span>';
+      +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'hr\')">המשך</button></div>';
   }
   else if(V==='manager'){
-    var sub=a.viaUnsure?'מנהל ההסדר יבדוק אם יש לך '+P.active+', ויתאים לך קרן ומסלול.'
+    var sub=a.viaUnsure?'מנהל ההסדר יבדוק אם יש לך '+P.active+', ויתאים לך קופה ומסלול.'
       :a.has==='yes'?'מנהל ההסדר יבחן איתך את המוצר הקיים ויציע חלופה מתאימה.'
       :'אין לך '+P.active+', ולכן מומלץ לבחור '+P.pick+' דרך מנהל ההסדר של הארגון.';
     if(a.auto)sub=a.viaUnsure?'מנהל ההסדר של הארגון יבדוק עבורך אם יש לך '+P.active+', ויטפל בכל השאר. אין צורך לבחור או להעלות דבר.'
-      :'מנהל ההסדר של הארגון יתאים לך קרן ומסלול ויטפל בכל השאר. אין צורך לבחור או להעלות דבר.';
+      :'מנהל ההסדר של הארגון יתאים לך קופה ומסלול ויטפל בכל השאר. אין צורך לבחור או להעלות דבר.';
     h+='<div class="fs-title">מנהל ההסדר ילווה אותך</div><div class="fs-sub">'+esc(sub)+'</div>'
       +'<div class="mgr-card"><div class="mgr-top"><span class="mgr-name">'+esc(v('mName'))+'</span><span class="rec">מומלץ</span></div>'
       +'<div class="mgr-co">'+esc(v('mCompany'))+' · מנהל ההסדר של הארגון</div><div class="mgr-contact">'
@@ -1348,21 +1414,21 @@ function renderFlow(){
       +(v('mEmail')?'<a href="mailto:'+esc(v('mEmail'))+'">'+ic('mail',16)+' '+esc(v('mEmail'))+'</a>':'')+'</div></div>'
       +'<div class="resp">'+esc(v('mResp'))+'<br><b>יצירת קשר תוך '+esc(v('mSla'))+' ימי עסקים.</b></div>'
       +(a.auto
-        ?'<div class="info-card">פרטי ההתקשרות שלך יועברו למנהל ההסדר.</div>'
+        ?'<div class="info-card">פרטי ההתקשרות ומספר הזהות שלך יועברו למנהל ההסדר.</div>'
           +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'manager\')">הבנתי, המשך</button></div>'
-        :'<div class="consent-row'+(a.mgrConsent?' checked':'')+'" onclick="toggleMgr()"><div class="consent-box">'+ic('check',14)+'</div><div class="consent-txt">אני מאשר/ת להעביר את פרטי ההתקשרות שלי למנהל ההסדר, כדי שייצור איתי קשר.</div></div>'
-          +'<div class="phone-footer"><button class="action-btn"'+(a.mgrConsent?'':' disabled')+' onclick="stepDone(\'manager\')">המשך</button></div>'
-          +'<span class="text-link" onclick="choose(\'continue\')">יש לי סוכן משלי — אעלה '+esc(docName())+'</span>');
+        :'<div class="consent-row'+(a.mgrConsent?' checked':'')+'" onclick="toggleMgr()"><div class="consent-box">'+ic('check',14)+'</div><div class="consent-txt">אני מאשר/ת להעביר למנהל ההסדר את פרטי ההתקשרות ומספר הזהות שלי, כדי שייצור איתי קשר.</div></div>'
+          +'<div class="phone-footer" style="flex-direction:column;gap:10px;"><button class="action-btn"'+(a.mgrConsent?'':' disabled')+' onclick="stepDone(\'manager\')">המשך</button><button type="button" onclick="declineMgr()" style="border:0;background:none;color:var(--ink2,#5B6477);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px;align-self:center;">לא רוצה שיפנו אליי? אפשר לבחור אחרת</button></div>');
   }
 
   else if(V==='unsure'){
     var opts='',any=false;
-    if(chk('uMgr')||(!chk('uSelf')&&!chk('uDefault'))){any=true;
-      opts+='<button class="opt-card" onclick="choose(\'manager\',true)"><div class="opt-t">'+ic('users')+' מנהל ההסדר יבדוק בשבילי <span class="rec">מומלץ</span></div><div class="opt-d">בודק עבורך אם יש לך '+P.active+', ומעביר את '+esc(docName())+' לחברה.</div></button>';}
-    if(chk('uSelf'))
+    var df=dfPath(p);
+    if(!df&&(chk('uMgr')||!chk('uSelf'))){any=true;
+      opts+='<button class="opt-card" onclick="choose(\'manager\',true)"><div class="opt-t">'+ic('users')+' מנהל ההסדר יבדוק בשבילי <span class="rec">מומלץ</span></div><div class="opt-d">סוכן מטעם הארגון יתקשר אליך תוך '+esc(v('mSla'))+' ימי עסקים, יבדוק אם יש לך '+P.active+' ויעזור לך לבחור.</div></button>';}
+    if(chk('uSelf')||df)
       opts+='<button class="opt-card" onclick="choose(\'self\')"><div class="opt-t">'+ic('search')+' אבדוק בעצמי ואחזור עם תשובה</div><div class="opt-d">נשמור את מה שמילאת ונזכיר לך לחזור.</div></button>';
-    if(chk('uDefault')&&defaultName(p))
-      opts+='<button class="opt-card" onclick="choose(\'default\')"><div class="opt-t">'+ic('building-2')+' להצטרף לקופת ברירת המחדל</div><div class="opt-d">'+esc(defaultName(p))+' — הקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.</div></button>';
+    if(df)
+      opts+='<button class="opt-card" onclick="joinDefault(true)"><div class="opt-t">'+ic('building-2')+' להצטרף לקופת ברירת המחדל</div><div class="opt-d">'+esc(defaultName(p))+', הקופה שהארגון בחר. בלי בדיקה ובלי שיחה.</div></button>';
     h+='<div class="fs-title">לא בטוח/ה? אפשר כך</div><div class="fs-sub">בחר/י את הדרך הנוחה לך.</div>'+opts
       +'<div class="note-box act">'+ic('triangle-alert')+'<span>אם לא תתקבל החלטה עד '+addDays(v('uDays'))+': '+esc(fallbackText(p))+'.</span></div>';
   }
@@ -1371,23 +1437,26 @@ function renderFlow(){
     h+='<div class="fs-title">איך בודקים אם יש לי '+P.label+'?</div><div class="tips">'
       +'<div class="tip"><i>1</i><span>בתלוש השכר האחרון ממעסיק קודם: מחפשים שורת ניכוי של '+P.payslip+'.</span></div>'
       +'<div class="tip"><i>2</i><span>באתר "הר הכסף" של משרד האוצר: מאתרים את כל החשבונות הפנסיוניים וקרנות ההשתלמות על שמך.</span></div>'
-      +'<div class="tip"><i>3</i><span>בדוח השנתי שנשלח אליך מחברת הביטוח או מהקרן.</span></div></div>'
+      +'<div class="tip"><i>3</i><span>בדוח השנתי שנשלח אליך מחברת הביטוח או מהקופה.</span></div></div>'
       +'<div class="mini-q">כבר בדקת?</div><div class="two">'
       +'<button class="yn-btn" onclick="answer(\'yes\')">יש לי</button><button class="yn-btn" onclick="answer(\'no\')">אין לי</button></div>'
+      +remindBox(v('uDays'),7,false)
       +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'self\')">אחזור עם תשובה עד '+addDays(v('uDays'))+'</button></div>';
   }
 
   else if(V==='def'){
-    var r=rates(p).map(function(x){return '<div class="dp-row"><span class="dp-label">'+esc(x[0])+'</span><span class="dp-value">'+esc(x[1])+'</span></div>';}).join('');
-    h+='<div class="fs-title">קופת ברירת המחדל של הארגון</div><div class="fs-sub">ההפרשות יועברו לקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.</div>'
+    var r=chk('showRates')?rates(p).map(function(x){return '<div class="dp-row"><span class="dp-label">'+esc(x[0])+'</span><span class="dp-value">'+esc(x[1])+'</span></div>';}).join(''):'';
+    h+='<div class="fs-title">קופת ברירת המחדל של הארגון</div><div class="fs-sub">'+(a.auto?(a.fromExisting?'במקום '+P.the+' הקיימת, תצורף/י לקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.':a.viaUnsure?'כשלא ידוע אם יש לך '+P.active+', תצורף/י לקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.':'אין לך '+P.active+', ולכן תצורף/י לקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.'):'ההפרשות יועברו לקופה שהארגון בחר. אפשר לעבור לקופה אחרת בהמשך.')+'</div>'
       +'<div class="default-pension"><div class="dp-title">'+esc(defaultName(p))+'</div>'+r
       +'</div>'
-      +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'default\')">אישור והמשך</button></div>';
+      +'<div class="phone-footer"><button class="action-btn" onclick="stepDone(\'default\')">'+(a.auto?'הבנתי, המשך':'אישור והמשך')+'</button></div>';
   }
 
   // חזרה לשאלה הקודמת: דרך החץ בראש המסך, כמו בכל התבניות. אין קישור "חזרה" בתוך התוכן.
   $('flowArea').innerHTML=h;
+  markFirst();
 }
+function markFirst(){var ph=document.querySelector('.phone-wrap');if(ph)ph.classList.toggle('not-first',!($('screen1').classList.contains('active')&&st.view==='q'));}
 
 /* ── סיכום ── */
 function decision(p){
@@ -1395,7 +1464,7 @@ function decision(p){
   if(a.choice==='continue')return a.file?'המשך עם הקיים · '+docName()+' הועלה':'המשך עם הקיים · '+docName()+' עד '+addDays(v('kDays'));
   if(a.choice==='manager')return a.auto?'שיוך אוטומטי למנהל ההסדר':'בחירת '+PROD[p].pick+' דרך מנהל ההסדר';
   if(a.choice==='self')return 'בבדיקה שלי · תשובה עד '+addDays(v('uDays'));
-  if(a.choice==='default')return 'קופת ברירת המחדל של הארגון';
+  if(a.choice==='default')return 'קופת ברירת המחדל של הארגון'+(defaultName(p)?' · '+defaultName(p):'');
   if(a.choice==='hr')return 'השלמה מול משאבי אנוש';
   return '—';
 }
@@ -1415,7 +1484,7 @@ function goSign(){
   $('signSummary').innerHTML=st.prods.map(function(p){
     var s=status(p);
     return '<div class="sum-block"><div class="sum-h">'+PROD[p].icon+' '+PROD[p].label+' <span class="st-pill '+s[1]+'">'+s[0]+'</span></div>'
-      +row('החלטה',decision(p))+row(PROD[p].pick==='פוליסה'?'פוליסה':'קרן',fundOf(p))+'</div>';
+      +row('החלטה',decision(p))+'</div>';
   }).join('')+'<div class="note-box" style="margin:0 0 16px;">'+ic('info')+'<span>מחלקת השכר תעדכן אותך מתי תתחיל ההפרשה.</span></div>';
   flowState.signed=false;flowState.signatureImg=null;
   showScreen('screenSign');
@@ -1466,13 +1535,15 @@ function doneNext(){toast(hasNextStep()?'בתהליך עצמו נפתח עכשי
 function finishCase(){
   var today=ddmmyyyy(new Date());
   var nb=$('doneNextBtn');if(nb)nb.textContent=hasNextStep()?'לשלב הבא':'סיום';
-  var signHtml=flowState.confirmType==='checkbox'
+  var signHtml=flowState.confirmType==='none'
+    ?'<div><div style="font-size:12px;color:var(--green);">✓ אושר על ידי העובד/ת</div><div class="pdoc-sign-l">'+today+'</div></div>'
+    :flowState.confirmType==='checkbox'
     ?'<div><div style="font-size:12px;color:var(--green);">✓ '+esc(flowState.confirmText)+'</div><div class="pdoc-sign-l">אישור העובד/ת · '+today+'</div></div>'
     :'<div>'+(flowState.signatureImg?'<img src="'+flowState.signatureImg+'" alt="חתימה">':'<div style="font-size:12px;color:var(--green);">✓ נחתם דיגיטלית</div>')+'<div class="pdoc-sign-l">חתימת העובד/ת · '+today+'</div></div>';
   $('pdocArea').innerHTML=st.prods.map(function(p){
     var P=PROD[p],a=A(p),s=status(p);
     var ref=({pension:'PEN-',managers:'MGR-',study:'STD-'}[p])+new Date().getFullYear()+'-'+Math.floor(100000+Math.random()*900000);
-    var dec=row('החלטה',decision(p))+row(PROD[p].pick==='פוליסה'?'פוליסה':'קרן',fundOf(p))
+    var dec=row('החלטה',decision(p))
       +(a.policy&&a.choice==='continue'?row('מספר פוליסה',a.policy):'')
       +(a.agentName&&a.choice==='continue'?row('סוכן',a.agentName+(a.agentPhone?' · '+a.agentPhone:'')):'')
       +(a.choice==='manager'?row('מנהל ההסדר',v('mName')+' · '+v('mCompany')):'')
@@ -1480,20 +1551,20 @@ function finishCase(){
     return '<div class="pdoc"><div class="pdoc-head" style="background:'+P.color+'"><div class="pdoc-title">'+P.icon+' '+P.label+' — הצהרה ובחירה</div><div class="pdoc-meta">אסמכתא '+ref+'</div></div>'
       +'<div class="pdoc-body"><div><div class="pdoc-sec">פרטי העובד/ת</div>'+empFieldsCfg.map(function(f){return row(f.label,empVal(f.dbField));}).join('')+'</div>'
       +'<div><div class="pdoc-sec">הבחירה</div>'+dec+'</div>'
-      +'<div><div class="pdoc-sec">שיעורי הפקדה</div>'+rates(p).map(function(x){return row(x[0],x[1]);}).join('')+'</div></div>'
+      +'<div class="pdoc-rates"'+(chk('showRates')?'':' style="display:none"')+'><div class="pdoc-sec">שיעורי הפקדה</div>'+rates(p).map(function(x){return row(x[0],x[1]);}).join('')+'</div>'+'</div>'
       +'<div class="pdoc-sign"><div style="font-size:10px;color:var(--text3);max-width:150px;line-height:1.4;">נשמר בתיק העובד/ת ונשלח למחלקת השכר.</div>'+signHtml+'</div></div>';
   }).join('');
 
   var items=[];
   st.prods.forEach(function(p){
     var a=A(p),L=PROD[p].label;
-    if(a.choice==='continue'&&a.file){items.push(L+': '+docName()+' נשמר במסמכי העובד/ת, וחשב/ת השכר קיבל/ה התראה');items.push(L+': שם הקופה ומספר הפוליסה חולצו ב-OCR');}
+    if(a.choice==='continue'&&a.file){items.push(L+': '+docName()+' נשמר במסמכי העובד/ת, וחשב/ת השכר קיבל/ה התראה. באישור מוצג רק '+docName());}
     else if(a.choice==='continue'){items.push(L+': תזכורות לעובד/ת להעלאת '+docName()+' — 3 ימים לפני ובמועד ('+addDays(v('kDays'))+')');}
     else if(a.choice==='hr'){items.push(L+': נפתחה משימה לחשב/ת השכר להשלמת הבחירה (לא הוגדר מנהל הסדר)');}
-    else if(a.choice==='manager'){if(a.auto)items.push(L+': שיוך אוטומטי למנהל ההסדר לפי הגדרות החברה');items.push(L+': נפתחה משימה לחשב/ת השכר מול '+v('mName')+' ('+v('mCompany')+'): יצירת קשר עם העובד/ת תוך '+v('mSla')+' ימי עסקים והעברת '+docName()+' לחברה ולשכר');}
+    else if(a.choice==='manager'){if(a.auto)items.push(L+': שיוך אוטומטי למנהל ההסדר לפי הגדרות התבנית');if(v('mName').trim()){items.push(L+': המכתב נשלח ל-'+v('mEmail')+' ('+v('mName')+'), העובד/ת במכותבים ועותק ל-'+v('payEmail'));items.push(L+': המכתב נשמר בתיק העובד/ת, והשלב נסגר בלי אישור. ההמשך מול חברת ההסדר מחוץ לתהליך');}}
     else if(a.choice==='self'){items.push(L+': תזכורת לעובד/ת 7 ימים לפני מועד ההחלטה ('+addDays(v('uDays'))+')');items.push(L+': אם אין תשובה במועד — '+fallbackText(p));}
     else if(a.choice==='default'){items.push(L+': שיוך לקופת ברירת המחדל '+defaultName(p));}
-    items.push(L+': כשהשלב יאושר בהרמוני, תיפתח לחשב/ת השכר משימה להגדיר את ההפרשה בהרמוני שכר');
+    if(a.choice!=='manager')items.push(L+(a.choice==='continue'&&!a.file?': השלב נשאר אצל העובד/ת עד שטופס הקוביות יועלה, ורק אז עובר לאישור':': כשהשלב יאושר בהרמוני, תיפתח לחשב/ת השכר משימה להגדיר את ההפרשה בהרמוני שכר'));
   });
   items.push('עודכן הסטטוס בתיק הקליטה');
   var list=$('notifyList');list.innerHTML='<div style="font-size:11px;color:#9C98B8;text-align:center;">יציאה לממשק…</div>';
@@ -1514,9 +1585,11 @@ function syncEditor(){
   function show(id,on){var e=$(id);if(e)e.style.display=on?'':'none';}
   var t=v('prodMode');show('secPension',t==='pension');show('secManagers',t==='managers');show('secStudy',t==='study');
   var hasM=!!v('mName').trim();$('mAuto').disabled=!hasM;if(!hasM)$('mAuto').checked=false;show('mAutoWarn',!hasM);
-  var auto=chk('mAuto');
+  var dp=v('mPath')==='default',hasDef=false;try{hasDef=!!defaultName(t);}catch(e){}
+  show('mPathNote',dp&&hasDef);show('secLetter',!(dp&&hasDef));show('mPathWarn',dp&&!hasDef);show('mAutoRow',!dp||!hasDef);
+  var auto=chk('mAuto')&&!(dp&&hasDef);
   show('uAutoWarn',auto);
-  show('uWarn',!auto&&!chk('uMgr')&&!chk('uSelf')&&!chk('uDefault'));
+  show('uWarn',!auto&&!chk('uMgr')&&!chk('uSelf'));
 }
 function updateAssign(){
   var c=parseInt(v('fStepCur'),10)||1,t=parseInt(v('fStepTotal'),10)||1;
@@ -1527,21 +1600,22 @@ function updateAssign(){
 function renderHead(){
   /* כשהמעטפת הקבועה (synel-shell.js) נטענת, היא מציגה את הכותרת בעצמה */
   if(document.querySelector('.sh-head')){$('pvHead').style.display='none';return;}
-  $('pvName').textContent='💰 '+v('fName');$('pvSub').textContent=v('fSub');$('pvTime').textContent='⏱ זמן משוער: ~'+v('fTime')+' דק\'';
+  $('pvName').textContent=''+v('fName');$('pvSub').textContent=v('fSub');$('pvTime').textContent='⏱ זמן משוער: ~'+v('fTime')+' דק\'';
 }
 function render(){refresh();}
 function refresh(){
   syncEditor();updateAssign();updateConfirmType();renderHead();
   if(flowKey()!==lastMode){resetFlow();return;}
   if($('screen1').classList.contains('active'))renderFlow();
+  document.querySelectorAll('.pdoc-rates').forEach(function(e){e.style.display=chk('showRates')?'':'none';});
 }
 document.querySelector('.editor-panel').addEventListener('input',refresh);
 document.querySelector('.editor-panel').addEventListener('change',refresh);
 /* שם הטופס וכותרת המשנה מתעדכנים לפי סוג הקופה, אם לא נערכו ידנית */
 var TYPE_TXT={
-  pension:{name:'פנסיה',sub:'כמה שאלות קצרות, כדי שההפרשות לפנסיה ייכנסו לקרן הנכונה מהמועד הנכון.'},
+  pension:{name:'פנסיה',sub:'כמה שאלות קצרות, כדי שההפרשות לפנסיה ייכנסו לקופה הנכונה מהמועד הנכון.'},
   managers:{name:'ביטוח מנהלים',sub:'כמה שאלות קצרות, כדי שההפרשות לביטוח המנהלים ייכנסו לפוליסה הנכונה מהמועד הנכון.'},
-  study:{name:'קרן השתלמות',sub:'כמה שאלות קצרות, כדי שההפרשות לקרן ההשתלמות ייכנסו לקרן הנכונה מהמועד הנכון.'}
+  study:{name:'קרן השתלמות',sub:'כמה שאלות קצרות, כדי שההפרשות לקרן ההשתלמות ייכנסו לקופה הנכונה מהמועד הנכון.'}
 };
 function setShellText(key,id,val){
   var sh=document.querySelector('.sh-block [data-k="'+key+'"]');
@@ -1577,7 +1651,7 @@ function renderEmpFieldsCfg(){
 }
 
 /* ── שמירה וטעינה (נקראות גם מהמעטפת הקבועה) ── */
-var FIELDS=['fName','fSub','fTime','fStepCur','fStepTotal','prodMode','aYes','aNo','aUnsure','pQ','pEmp','pEmpr','pSev','pDefault','bQ','bEmp','bEmpr','bSev','bDis','bDefault','sQ','sEmp','sEmpr','sDefault','kDoc','kInfo','kAgent','kDays','mAuto','mName','mCompany','mPhone','mEmail','mSla','mResp','uMgr','uSelf','uDefault','uDays','uFallback','hasSigOpt','hasCheckOpt','confirmOptText'];
+var FIELDS=['fName','fSub','fTime','fStepCur','fStepTotal','prodMode','aYes','aNo','aUnsure','pQ','pEmp','pEmpr','pSev','bQ','bEmp','bEmpr','bSev','bDis','sQ','sEmp','sEmpr','showRates','kDoc','kInfo','kDays','mPath','mAuto','mName','mCompany','mPhone','mEmail','payName','payEmail','mSla','mResp','uMgr','uSelf','uDays','uFallback','hasSigOpt','hasCheckOpt','confirmOptText'];
 function getData(){
   var d={formType:'pension-questions',savedAt:new Date().toISOString(),empFields:JSON.parse(JSON.stringify(empFieldsCfg))};
   FIELDS.forEach(function(id){var e=$(id);if(e)d[id]=e.type==='checkbox'?e.checked:e.value;});
@@ -1593,5 +1667,89 @@ function loadForm(d){
 renderEmpFieldsCfg();
 refresh();
 </script>
+<script>
+(function(){
+  function placeRates(){
+    var lab=document.getElementById('showRatesTog'),pm=document.getElementById('prodMode');
+    if(!lab||!pm)return;
+    var sec={pension:'secPension',managers:'secManagers',study:'secStudy'}[pm.value]||'secPension';
+    var row=document.querySelector('#'+sec+' .ed-row');
+    if(row&&row.previousElementSibling!==lab)row.parentNode.insertBefore(lab,row);
+  }
+  var pm=document.getElementById('prodMode');
+  if(pm)pm.addEventListener('change',placeRates);
+  placeRates();
+})();
+
+
+/* נייר המכתבים: קריאת הראש והתחתית מקובץ ה-Word שהועלה (תמונות וטקסט), בלי ספריות חיצוניות */
+var LHD=null;
+async function unzipDocx(buf){
+  var dv=new DataView(buf),u8=new Uint8Array(buf),eocd=-1;
+  for(var i=buf.byteLength-22;i>=0;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+  if(eocd<0)throw new Error('zip');
+  var n=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),files={};
+  for(var k=0;k<n;k++){
+    var nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);
+    var method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),loc=dv.getUint32(off+42,true);
+    var name=new TextDecoder().decode(u8.subarray(off+46,off+46+nl));
+    files[name]={method:method,csize:csize,loc:loc};off+=46+nl+el+cl;
+  }
+  async function get(name){var f=files[name];if(!f)return null;
+    var ln=dv.getUint16(f.loc+26,true),le=dv.getUint16(f.loc+28,true),start=f.loc+30+ln+le,data=u8.subarray(start,start+f.csize);
+    if(f.method===0)return data;
+    var ds=new DecompressionStream('deflate-raw');var out=new Response(new Blob([data]).stream().pipeThrough(ds));return new Uint8Array(await out.arrayBuffer());}
+  return {names:Object.keys(files),get:get};
+}
+async function partOf(z,xmlName){
+  var x=await z.get(xmlName);if(!x)return {imgs:[],text:''};x=new TextDecoder().decode(x);
+  var relName=xmlName.replace('word/','word/_rels/')+'.rels',rels={},r=await z.get(relName);
+  if(r){new TextDecoder().decode(r).replace(/<Relationship [^>]*>/g,function(t){var id=(t.match(/Id="([^"]+)"/)||[])[1],tg=(t.match(/Target="([^"]+)"/)||[])[1];if(id&&tg)rels[id]=tg;return t;});}
+  var imgs=[],ids=[];x.replace(/r:embed="([^"]+)"/g,function(m,id){ids.push(id);return m;});
+  for(var i=0;i<ids.length;i++){var tg=rels[ids[i]];if(!tg)continue;var p='word/'+tg.replace(/^\.?\//,'');var b=await z.get(p);if(!b)continue;
+    var ext=(p.split('.').pop()||'png').toLowerCase(),mime=ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='gif'?'image/gif':'image/png';
+    var bin='';for(var q=0;q<b.length;q+=32768)bin+=String.fromCharCode.apply(null,b.subarray(q,q+32768));imgs.push('data:'+mime+';base64,'+btoa(bin));}
+  var text=(x.match(/<w:t[^>]*>[^<]*<\/w:t>/g)||[]).map(function(t){return t.replace(/<[^>]+>/g,'');}).join(' ').trim();
+  return {imgs:imgs,text:text};
+}
+async function loadLh(f){
+  LH=f.name;LHD=null;renderLh();
+  try{var z=await unzipDocx(await f.arrayBuffer());
+    var hs=z.names.filter(function(n){return /^word\/header\d*\.xml$/.test(n);}).sort(),fs=z.names.filter(function(n){return /^word\/footer\d*\.xml$/.test(n);}).sort();
+    var head=hs.length?await partOf(z,hs[0]):{imgs:[],text:''},foot=fs.length?await partOf(z,fs[0]):{imgs:[],text:''};
+    LHD={head:head,foot:foot};renderLh();
+  }catch(e){LHD={err:true};renderLh();}
+}
+function lhPart(p,where){
+  if(!p||p.err||(!p.imgs.length&&!p.text))return '';
+  return '<div style="flex:none;">'+p.imgs.map(function(u){return '<img src="'+u+'" alt="" style="display:block;width:100%;height:auto;">';}).join('')
+    +(p.text?'<div style="font-size:9px;color:#666;padding:4px 34px;">'+esc(p.text)+'</div>':'')+'</div>';
+}
+/* ה11: המכתב לחברת ההסדר, על נייר המכתבים מהתבנית (ה1 R9) */
+var LH=null;
+function renderLh(){var b=$('lhBox');if(!b)return;
+  b.innerHTML=LH?'<span style="border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;">'+esc(LH)+'</span><button type="button" style="border:0;background:none;color:var(--accent);font-size:12px;cursor:pointer;" onclick="LH=null;LHD=null;renderLh()">הסרה</button>'+(LHD?(LHD.err?'<span class="ed-hint" style="color:#B45309;">לא הצלחנו לקרוא את הקובץ. צריך קובץ Word (.docx).</span>':'<span class="ed-hint">נקרא: '+(LHD.head.imgs.length||LHD.head.text?'ראש':'')+(LHD.foot.imgs.length||LHD.foot.text?' ותחתית':'')+'</span>'):'<span class="ed-hint">קורא את הקובץ…</span>')
+  :'<label style="border:1px dashed var(--border);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;">העלאת קובץ Word<input type="file" accept=".docx" style="display:none" onchange="if(this.files[0])loadLh(this.files[0]);"></label><span class="ed-hint">לא הועלה</span>';}
+function showLetter(){
+  var co='חברת הדגמה בע״מ',today=(function(d){function z(n){return (n<10?'0':'')+n;}return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear();})(new Date());
+  var head=(LHD&&!LHD.err&&lhPart(LHD.head,'head'))||(LH?'<div style="flex:none;margin:26px 34px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1E1B4B;padding-bottom:10px;"><b style="font-size:18px;color:#1E1B4B;">'+co+'</b><span style="font-size:11px;color:#666;">נייר מכתבים · '+esc(LH)+'</span></div>'
+    :'<div style="flex:none;margin:26px 34px 0;font-size:15px;font-weight:700;">'+co+'</div>');
+  var foot=(LHD&&!LHD.err&&lhPart(LHD.foot,'foot'))||(LH?'<div style="flex:none;margin:0 34px 22px;border-top:1px solid #ccc;padding-top:8px;font-size:9px;color:#666;display:flex;justify-content:space-between;"><span>רחוב הדוגמה 1, תל אביב</span><span>03-0000000</span><span>example.co.il</span></div>':'');
+  var rows=[['שם מלא','נועה כהן'],['מספר זהות','000000018'],['טלפון נייד','054-0000000'],['דוא״ל','noa@example.co.il'],['תאריך תחילת עבודה','01/12/2026']]
+    .map(function(r){return '<tr><td style="padding:4px 8px;border:1px solid #ddd;color:#555;">'+r[0]+'</td><td style="padding:4px 8px;border:1px solid #ddd;">'+r[1]+'</td></tr>';}).join('');
+  var P=null;try{P=PROD[cur()];}catch(e){}P=P||PROD[Object.keys(PROD)[0]];
+  var body='<div style="flex:1;min-height:0;padding:22px 34px 12px;">'+'<div>'+today+'</div><div style="margin:12px 0;">לכבוד<br>'+esc(v('mName'))+', '+esc(v('mCompany'))+'</div>'
+    +'<div style="font-weight:700;margin-bottom:10px;">הנדון: בקשת הצטרפות להסדר הפנסיוני · נועה כהן</div><div>שלום רב,</div>'
+    +'<p>נועה כהן החלה לעבוד ב'+co+' ב-01/12/2026, ומבקשת להצטרף להסדר הפנסיוני באמצעותכם, עבור '+esc(P.label)+'. העובדת אישרה להעביר אליכם את הפרטים האלה.</p>'
+    +'<table style="border-collapse:collapse;font-size:10px;margin:8px 0;">'+rows+'</table>'
+    +'<p>נבקש ליצור קשר עם העובדת תוך '+esc(v('mSla'))+' ימי עסקים.</p><div>בברכה,<br>'+esc(v('payName'))+'<br>מחלקת השכר, '+co+'</div></div>';
+  var mail='<div style="font-size:12px;background:#F8F8F6;border-radius:8px;padding:10px;margin-bottom:12px;line-height:1.6;"><b>אל:</b> '+esc(v('mEmail'))+' · <b>עותק:</b> noa@example.co.il, '+esc(v('payEmail'))+'<br><b>נושא:</b> בקשת הצטרפות להסדר הפנסיוני · נועה כהן · '+co+'<br><b>מצורף:</b> מכתב בקשה · נועה כהן.pdf</div>';
+  var ov=document.createElement('div');ov.id='letterOv';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  ov.innerHTML='<div style="background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:94vh;overflow:auto;padding:18px;direction:rtl;font-size:13px;line-height:1.6;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><b>המכתב לחברת ההסדר · תצוגה מקדימה</b><button type="button" onclick="document.getElementById(\'letterOv\').remove()" style="border:0;background:none;font-size:18px;cursor:pointer;" aria-label="סגירה">×</button></div>'+mail+'<div style="font-size:11px;color:#666;margin-bottom:6px;">דף A4 (210×297 מ״מ)</div><div style="width:100%;max-width:520px;margin:0 auto;aspect-ratio:210/297;display:flex;flex-direction:column;background:#fff;border:1px solid #ddd;box-shadow:0 2px 10px rgba(0,0,0,.1);overflow:hidden;font-size:11px;line-height:1.55;">'+head+body+foot+'</div></div>';
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};document.body.appendChild(ov);
+}
+document.addEventListener('DOMContentLoaded',renderLh);
+</script>
+<style>.def-ro{display:flex;flex-direction:column;gap:2px;background:#F8F8F6;border:1px solid #E5E7EB;border-radius:8px;padding:8px 10px;font-size:13px;}.def-ro span{font-size:11px;color:#6B7280;}</style>
 </body>
 </html>
