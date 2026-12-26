@@ -99,10 +99,10 @@ body{font-family:'Helvetica Neue',Arial,sans-serif;direction:rtl;background:var(
         <span class="card-tag" style="background:#FFF7ED;color:#C2410C;">הבנה</span>
       </a>
 
-      <a href="template-pension.html" class="card">
+      <a href="for-tzion/pension-prototype.html" class="card">
         <div class="card-icon" style="background:#F0FDF4;">💰</div>
-        <div class="card-name">שאלון פנסיה</div>
-        <div class="card-desc">בדיקה מול המסלקה, בחירת קרן או פנסיית ברירת מחדל</div>
+        <div class="card-name">שאלון קופה</div>
+        <div class="card-desc">פנסיה, ביטוח מנהלים, קרן השתלמות: קופה פעילה, מנהל ההסדר או קופת ברירת המחדל</div>
         <span class="card-tag" style="background:#F0FDF4;color:#065F46;">פנסיה</span>
       </a>
 
@@ -212,7 +212,6 @@ function loadSavedForms(){
     {p:'quiz_',         file:'template-quiz.html',       cnt:function(d){return (d.questions||[]).length;}},
     {p:'survey_',       file:'template-survey.html',     cnt:function(d){return (d.questions||[]).length;}},
     {p:'info_',         file:'template-info-db.html',    cnt:function(d){return (d.sections||[]).length;}},
-    {p:'pension_',      file:'template-pension.html',    cnt:function(d){return 3;}},
     {p:'cond_',         file:'template-conditional.html', cnt:function(d){return (d.questions||[]).length;}},
     {p:'f101_',         file:'template-101.html',         cnt:function(d){return (d.fieldsCount||5);}},
     {p:'ocr_',          file:'template-upload-ocr.html', cnt:function(d){return (d.fields||[]).length;}, ocr:true},
@@ -224,7 +223,6 @@ function loadSavedForms(){
     {p:'synel_form::template-info-db::',       file:'template-info-db.html',       cnt:function(d){return ((d.tpl&&d.tpl.sections)||[]).length;}, shell:true},
     {p:'synel_form::template-highlights::',    file:'template-highlights.html',    cnt:function(d){return ((d.tpl&&d.tpl.hlSections)||[]).length;}, shell:true},
     {p:'synel_form::template-quiz::',          file:'template-quiz.html',          cnt:function(d){return ((d.tpl&&d.tpl.questions)||[]).length;}, shell:true},
-    {p:'synel_form::template-pension::',       file:'template-pension.html',       cnt:function(d){return 3;}, shell:true},
     {p:'synel_form::template-101::',           file:'template-101.html',           cnt:function(d){return 5;}, shell:true}
   ];
   var FLOW_MAP={};
