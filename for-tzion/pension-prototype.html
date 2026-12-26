@@ -1752,5 +1752,40 @@ function showLetter(){
 document.addEventListener('DOMContentLoaded',renderLh);
 </script>
 <style>.def-ro{display:flex;flex-direction:column;gap:2px;background:#F8F8F6;border:1px solid #E5E7EB;border-radius:8px;padding:8px 10px;font-size:13px;}.def-ro span{font-size:11px;color:#6B7280;}</style>
+<!-- תצוגת עובד בלבד: pension-prototype.html?view=employee (בלי העורך). כך הקליטה פותחת את אותה תבנית, ממקור אחד -->
+<style id="emp-view">
+html.emp body{display:block!important;background:#F4F6FA!important;min-height:0!important}
+html.emp .editor-panel,html.emp #backstage,html.emp .backstage{display:none!important}
+html.emp .preview-panel{padding:0!important;height:auto!important;overflow:visible!important;display:block!important}
+html.emp .preview-panel>:not(.phone-wrap){display:none!important}
+html.emp .phone-wrap{width:100%!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
+html.emp.embed .phone-wrap>.cust-strip,html.emp.embed .phone-wrap>.phone-bar{display:none!important}
+</style>
+<script id="emp-view-js">
+(function(){
+  var q=new URLSearchParams(location.search);
+  if(q.get('view')!=='employee')return;
+  var R=document.documentElement;R.classList.add('emp');
+  var emb=window.parent!==window;if(emb)R.classList.add('embed');
+  if(!emb)return;
+  function h(){try{parent.postMessage({pen:'height',h:document.documentElement.scrollHeight},'*');}catch(e){}}
+  if(window.ResizeObserver)new ResizeObserver(h).observe(document.body);
+  setInterval(h,800);h();
+  function hook(){
+    if(typeof window.doneNext!=='function'){setTimeout(hook,100);return;}
+    window.hasNextStep=function(){return false;};
+    window.doneNext=function(){try{parent.postMessage({pen:'done'},'*');}catch(e){}};
+  }
+  hook();
+  var st=q.get('step'),of=q.get('of');
+  function fix(){
+    if(st&&of){document.querySelectorAll('.sh-step').forEach(function(e){var t='שלב '+st+' מתוך '+of;if(e.textContent!==t)e.textContent=t;});
+      document.querySelectorAll('.sh-prog b').forEach(function(b){var w=Math.round(st/of*100)+'%';if(b.style.width!==w)b.style.width=w;});}
+  }
+  new MutationObserver(fix).observe(document.body,{subtree:true,childList:true,characterData:true});fix();
+  document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('.sh-link');if(!l)return;e.preventDefault();e.stopPropagation();
+    try{parent.postMessage({pen:l.textContent.indexOf('לרשימה')>=0?'list':'later'},'*');}catch(x){}},true);
+})();
+</script>
 </body>
 </html>
