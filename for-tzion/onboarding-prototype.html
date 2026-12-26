@@ -2668,19 +2668,27 @@ function renderDBMappings(){
   function setBrand(hex){
     if(!hex){['--brand-line','--brand-btn','--brand-btn-text'].forEach(function(v){R.style.removeProperty(v);});}
     else{R.style.setProperty('--brand-line',hex);R.style.setProperty('--brand-btn',hex);R.style.setProperty('--brand-btn-text',(1.05/(lum(hex)+0.05))>=((lum(hex)+0.05)/0.0812)?'#FFFFFF':'#27314A');}
+    var pf=document.getElementById('penFrame');if(pf&&pf.contentWindow){try{pf.contentWindow.postMessage({pen:'brand',hex:hex||''},'*');}catch(e){}}
     document.querySelectorAll('#bdSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-b')===(hex||'')?'true':'false');});
   }
   document.querySelectorAll('#bdSeg button').forEach(function(b){b.onclick=function(){setBrand(b.getAttribute('data-b'));};});
   document.querySelectorAll('.header').forEach(function(h){h.title='הלוגו מהשדה Company LOGO image (פרמטרים כלליים › כללי), אותו לוגו של תפריט הצד. צבע הקו והכפתור הראשי: תחזוקה › פרמטרים כלליים › מודולים › תהליכים';});
+  window.__setBrand=setBrand;
 })();
 </script>
 <script id="pen-embed-js">
-/* שלב שאלון קופה: נפתח מהקובץ של התבנית עצמה (pension-prototype.html, תצוגת עובד), כך שיש מקור אחד */
-window.addEventListener('message',function(e){
-  var d=e.data||{};if(d.pen==='height'){var f=document.getElementById('penFrame');if(f&&d.h)f.style.height=d.h+'px';}
-  if(d.pen==='done'){completeStep(6,9);}
-  if(d.pen==='list'||d.pen==='later'){goTo(2);}
-});
+/* שלב שאלון קופה: נפתח מהקובץ של התבנית עצמה (pension-prototype.html, תצוגת עובד), כך שיש מקור אחד. צבע הלקוח נשלח גם לשלב. */
+(function(){
+  var f=document.getElementById('penFrame');
+  function sendBrand(){if(!f||!f.contentWindow)return;var p=document.querySelector('#bdSeg button[aria-pressed="true"]');try{f.contentWindow.postMessage({pen:'brand',hex:p?p.getAttribute('data-b'):''},'*');}catch(e){}}
+  if(f)f.addEventListener('load',sendBrand);
+  window.addEventListener('message',function(e){
+    var d=e.data||{};if(d.pen==='height'){if(f&&d.h)f.style.height=d.h+'px';}
+    if(d.pen==='ready'){sendBrand();}
+    if(d.pen==='done'){completeStep(6,9);}
+    if(d.pen==='list'||d.pen==='later'){goTo(2);}
+  });
+})();
 </script>
 </body>
 </html>
