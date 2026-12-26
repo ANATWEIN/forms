@@ -299,9 +299,28 @@ img[alt="Synel"],.logo img{mix-blend-mode:multiply}
 .s-row2{display:flex;justify-content:space-between;margin-top:8px}
 .s-row2 a{font-size:14px;font-weight:600;color:#27314A;cursor:pointer;text-decoration:none;padding:4px 0}
 </style>
+<style id="brand-demo">
+body{flex-direction:column!important;align-items:center!important}
+.brand-demo{width:100%;max-width:600px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:0 0 14px;font-family:'Google Sans',system-ui,sans-serif}
+.brand-demo .bd-lbl{font-size:13px;color:#6B7385}
+.brand-demo .bd-seg{display:inline-flex;background:#fff;border:1.5px solid #D3DAE5;border-radius:999px;padding:3px}
+.brand-demo .bd-seg button{border:0;background:transparent;color:#27314A;padding:0 16px;min-height:38px;border-radius:999px;font-size:14px;font-family:inherit;cursor:pointer}
+.brand-demo .bd-seg button[aria-pressed="true"]{background:#27314A;color:#fff}
+.brand-demo .bd-note{width:100%;text-align:center;font-size:12.5px;color:#6B7385}
+</style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div class="brand-demo" aria-label="הדגמה: מיתוג הלקוח">
+  <span class="bd-lbl">צבע הלקוח (בהרמוני: הגדרות התהליכים)</span>
+  <div class="bd-seg" role="group" aria-label="צבע הלקוח, מוגדר בהרמוני בהגדרות התהליכים" id="bdSeg">
+    <button type="button" data-b="" aria-pressed="true">סינאל</button>
+    <button type="button" data-b="#C8102E" aria-pressed="false">לקוח אדום</button>
+    <button type="button" data-b="#1F5C3A" aria-pressed="false">לקוח ירוק</button>
+    <button type="button" data-b="#F7B5C4" aria-pressed="false">לקוח ורוד</button>
+  </div>
+  <span class="bd-note">הלוגו מגיע מהשדה הקיים של הארגון בהרמוני. הצבע צובע רק את הקו מתחת ללוגו ואת הכפתור הראשי, והטקסט על הכפתור לבן או כחול כהה לפי הניגודיות. בלי צבע: מעבר הצבע של סינאל.</span>
+</div>
 <div class="phone">
 
 <!-- ── S0: GENDER ── -->
@@ -3009,6 +3028,19 @@ function renderDBMappings(){
 }
 
 
+</script>
+<script id="brand-demo-js">
+(function(){
+  function lum(h){var c=[1,3,5].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+  var R=document.documentElement;
+  function setBrand(hex){
+    if(!hex){['--brand-line','--brand-btn','--brand-btn-text'].forEach(function(v){R.style.removeProperty(v);});}
+    else{R.style.setProperty('--brand-line',hex);R.style.setProperty('--brand-btn',hex);R.style.setProperty('--brand-btn-text',(1.05/(lum(hex)+0.05))>=4.5?'#FFFFFF':'#27314A');}
+    document.querySelectorAll('#bdSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-b')===(hex||'')?'true':'false');});
+  }
+  document.querySelectorAll('#bdSeg button').forEach(function(b){b.onclick=function(){setBrand(b.getAttribute('data-b'));};});
+  document.querySelectorAll('.header').forEach(function(h){h.title='הלוגו מהשדה הקיים של הארגון; צבע הקו והכפתור הראשי מהגדרות התהליכים בהרמוני';});
+})();
 </script>
 </body>
 </html>
