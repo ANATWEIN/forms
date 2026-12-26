@@ -502,7 +502,7 @@ textarea.ep-input{resize:vertical;min-height:60px;}
       + tog('progress', 'הצגת התקדמות')
       + '<div class="sh-sep"></div>'
       + tog('back', 'כפתור חזרה')
-      + tog('later', 'המשך מאוחר יותר')
+      + tog('later', 'להמשיך אחר כך')
       + tog('backList', 'חזרה לרשימה');
     // סעיפים שיושבים מחוץ לאזור הגלילה של העורך עוברים פנימה, והבלוק התחתון תמיד אחרון
     Array.prototype.slice.call(panel.children).forEach(function (ch) {
@@ -618,7 +618,7 @@ textarea.ep-input{resize:vertical;min-height:60px;}
     z('cons').innerHTML = (!cfg.own && S.consent) ? '<label class="sh-cons"><input type="checkbox"> ' + esc(S.consentText || 'קראתי והבנתי') + '</label>' : '';
     z('sig').innerHTML = (!cfg.own && S.sig) ? '<div class="sh-sigbox">✍️ חתימה דיגיטלית — לחצו כדי לחתום</div>' : '';
     z('links').innerHTML =
-      (S.later ? '<button type="button" class="sh-link">המשך מאוחר יותר</button>' : '')
+      (S.later ? '<button type="button" class="sh-link">להמשיך אחר כך</button>' : '')
       + (S.backList ? '<button type="button" class="sh-link">חזרה לרשימה</button>' : '');
 
     var a = $('actionBtn'); if (a && !cfg.flow && S.btn) a.textContent = S.btn;
